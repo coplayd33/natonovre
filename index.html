@@ -346,775 +346,6 @@
             border-top: 0;
             box-shadow: 0 8px 18px rgba(37, 99, 235, 0.12);
         }
-
-        /* Glassmorphic XD Panel */
-        .xd-panel {
-            background: var(--card-bg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            box-shadow: 
-                0 14px 30px -10px rgba(0, 0, 0, 0.6),
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
-        }
-
-        /* 3D Tactile XD Button Base (Compact for Mobile) */
-        .btn-xd {
-            position: relative;
-            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
-            transform: translateY(0);
-            user-select: none;
-            cursor: pointer;
-            border-top: 1px solid rgba(255, 255, 255, 0.25);
-        }
-
-        .btn-xd:active:not(:disabled) {
-            transform: translateY(3px);
-        }
-
-        .btn-xd:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
-        }
-
-        /* Button Color Variants with 3D Depth Shadows */
-        .btn-xd-primary {
-            background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
-            box-shadow: 0 4px 0 #312e81, 0 8px 16px rgba(79, 70, 229, 0.35);
-        }
-        .btn-xd-primary:hover:not(:disabled) { filter: brightness(1.08); }
-        .btn-xd-primary:active:not(:disabled) { box-shadow: 0 1px 0 #312e81, 0 3px 8px rgba(79, 70, 229, 0.35); }
-
-        .btn-xd-cyan {
-            background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
-            box-shadow: 0 4px 0 #075985, 0 8px 16px rgba(2, 132, 199, 0.3);
-        }
-        .btn-xd-cyan:hover:not(:disabled) { filter: brightness(1.08); }
-        .btn-xd-cyan:active:not(:disabled) { box-shadow: 0 1px 0 #075985, 0 3px 8px rgba(2, 132, 199, 0.3); }
-
-        .btn-xd-amber {
-            background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
-            box-shadow: 0 4px 0 #78350f, 0 8px 16px rgba(245, 158, 11, 0.3);
-        }
-        .btn-xd-amber:hover:not(:disabled) { filter: brightness(1.08); }
-        .btn-xd-amber:active:not(:disabled) { box-shadow: 0 1px 0 #78350f, 0 3px 8px rgba(245, 158, 11, 0.3); }
-
-        .btn-xd-success {
-            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
-            box-shadow: 0 4px 0 #065f46, 0 8px 16px rgba(16, 185, 129, 0.3);
-        }
-        .btn-xd-success:hover:not(:disabled) { filter: brightness(1.08); }
-        .btn-xd-success:active:not(:disabled) { box-shadow: 0 1px 0 #065f46, 0 3px 8px rgba(16, 185, 129, 0.3); }
-
-        .btn-xd-danger {
-            background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
-            box-shadow: 0 4px 0 #991b1b, 0 8px 16px rgba(239, 68, 68, 0.3);
-        }
-        .btn-xd-danger:hover:not(:disabled) { filter: brightness(1.08); }
-        .btn-xd-danger:active:not(:disabled) { box-shadow: 0 1px 0 #991b1b, 0 3px 8px rgba(239, 68, 68, 0.3); }
-
-        .btn-xd-dark {
-            background: linear-gradient(180deg, #27334d 0%, #1e293b 100%);
-            box-shadow: 0 4px 0 #0f172a, 0 6px 12px rgba(0, 0, 0, 0.35);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-top: 1px solid rgba(255, 255, 255, 0.18);
-        }
-        .btn-xd-dark:hover:not(:disabled) { background: linear-gradient(180deg, #31405e 0%, #243146 100%); }
-        .btn-xd-dark:active:not(:disabled) { box-shadow: 0 1px 0 #0f172a, 0 3px 6px rgba(0, 0, 0, 0.35); }
-
-        /* Quiz Option Card 3D */
-        .option-xd {
-            background: linear-gradient(180deg, rgba(38, 49, 74, 0.95) 0%, rgba(26, 35, 54, 0.95) 100%);
-            box-shadow: 0 4px 0 #0f172a, 0 8px 15px rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-top: 1px solid rgba(255, 255, 255, 0.2);
-            transition: all 0.14s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .option-xd:hover:not(:disabled) {
-            transform: translateY(-2px);
-            border-color: rgba(99, 102, 241, 0.6);
-        }
-        .option-xd:active:not(:disabled) {
-            transform: translateY(3px);
-            box-shadow: 0 1px 0 #0f172a, 0 4px 8px rgba(0, 0, 0, 0.3);
-        }
-
-        .option-correct {
-            background: linear-gradient(180deg, #10b981 0%, #059669 100%) !important;
-            box-shadow: 0 4px 0 #064e3b, 0 0 18px rgba(16, 185, 129, 0.45) !important;
-            border-color: #6ee7b7 !important;
-        }
-
-        .option-wrong {
-            background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%) !important;
-            box-shadow: 0 4px 0 #7f1d1d, 0 0 18px rgba(239, 68, 68, 0.45) !important;
-            border-color: #fca5a5 !important;
-            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
-        }
-
-        @keyframes shake {
-            10%, 90% { transform: translate3d(-2px, 0, 0); }
-            20%, 80% { transform: translate3d(3px, 0, 0); }
-            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
-            40%, 60% { transform: translate3d(4px, 0, 0); }
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-4px); }
-        }
-        .animate-float { animation: float 3.5s ease-in-out infinite; }
-
-        .input-xd {
-            background: rgba(15, 23, 42, 0.85);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
-            transition: all 0.2s;
-        }
-        .input-xd:focus {
-            outline: none;
-            border-color: #6366f1;
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4), 0 0 0 2px rgba(99, 102, 241, 0.25);
-        }
-
-        /* Reference light-theme override for the home/benefits area */
-        body { font-family: "Kantumruy Pro", "Poppins", sans-serif; }
-        #view-home {
-            --light-bg: #f5f7fb;
-            --light-card: #ffffff;
-            --light-text: #0f172a;
-            --light-muted: #64748b;
-            --light-blue: #2563eb;
-        }
-        #view-home h2,
-        #view-home h3,
-        #view-home h4,
-        #view-home p,
-        #view-home span,
-        #view-home button {
-            font-family: "Kantumruy Pro", "Poppins", sans-serif;
-        }
-        #view-home > .xd-panel {
-            background: var(--light-card);
-            border: 1px solid #eef1f6;
-            box-shadow: 0 14px 28px rgba(15, 23, 42, 0.09);
-            backdrop-filter: none;
-            -webkit-backdrop-filter: none;
-        }
-        #view-home > .xd-panel:first-child {
-            background: linear-gradient(135deg, #f8fbff 0%, #ffffff 100%);
-        }
-        #view-home #home-hero-title {
-            color: #111827;
-            font-size: clamp(1.65rem, 4vw, 2.2rem);
-            line-height: 1.18;
-            letter-spacing: -0.02em;
-        }
-        #view-home #home-hero-desc {
-            color: #64748b;
-            font-size: 0.98rem;
-            line-height: 1.85;
-        }
-        #view-home .xd-panel .rounded-full,
-        #view-home .xd-panel [class*="rounded-full"] {
-            background: #eff6ff;
-            border-color: #dbeafe;
-        }
-        #view-home #home-benefits-grid {
-            display: grid;
-            grid-template-columns: repeat(1, minmax(0, 1fr));
-        }
-        @media (min-width: 640px) {
-            #view-home #home-benefits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
-        @media (min-width: 900px) {
-            #view-home #home-benefits-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        }
-        #view-home #home-benefits-grid > div {
-            min-height: 112px;
-            background: #fff;
-            border: 1px solid #eef1f6;
-            border-radius: 18px;
-            box-shadow: 0 10px 20px rgba(15, 23, 42, 0.08);
-            align-items: flex-start;
-        }
-        #view-home #home-benefits-grid > div > div {
-            width: 44px;
-            height: 44px;
-            border: 0;
-            border-radius: 14px;
-            background: #eef4ff;
-            color: #2563eb;
-        }
-        #view-home #home-benefits-grid p {
-            color: #475569;
-            line-height: 1.8;
-        }
-        #view-home .btn-xd {
-            border: 0;
-            border-top: 0;
-            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.12);
-        }
-
-        /* Glassmorphic XD Panel */
-        .xd-panel {
-            background: var(--card-bg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            box-shadow: 
-                0 14px 30px -10px rgba(0, 0, 0, 0.6),
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
-        }
-
-        /* 3D Tactile XD Button Base (Compact for Mobile) */
-        .btn-xd {
-            position: relative;
-            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
-            transform: translateY(0);
-            user-select: none;
-            cursor: pointer;
-            border-top: 1px solid rgba(255, 255, 255, 0.25);
-        }
-
-        .btn-xd:active:not(:disabled) {
-            transform: translateY(3px);
-        }
-
-        .btn-xd:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
-        }
-
-        /* Button Color Variants with 3D Depth Shadows */
-        .btn-xd-primary {
-            background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
-            box-shadow: 0 4px 0 #312e81, 0 8px 16px rgba(79, 70, 229, 0.35);
-        }
-        .btn-xd-primary:hover:not(:disabled) { filter: brightness(1.08); }
-        .btn-xd-primary:active:not(:disabled) { box-shadow: 0 1px 0 #312e81, 0 3px 8px rgba(79, 70, 229, 0.35); }
-
-        .btn-xd-cyan {
-            background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
-            box-shadow: 0 4px 0 #075985, 0 8px 16px rgba(2, 132, 199, 0.3);
-        }
-        .btn-xd-cyan:hover:not(:disabled) { filter: brightness(1.08); }
-        .btn-xd-cyan:active:not(:disabled) { box-shadow: 0 1px 0 #075985, 0 3px 8px rgba(2, 132, 199, 0.3); }
-
-        .btn-xd-amber {
-            background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
-            box-shadow: 0 4px 0 #78350f, 0 8px 16px rgba(245, 158, 11, 0.3);
-        }
-        .btn-xd-amber:hover:not(:disabled) { filter: brightness(1.08); }
-        .btn-xd-amber:active:not(:disabled) { box-shadow: 0 1px 0 #78350f, 0 3px 8px rgba(245, 158, 11, 0.3); }
-
-        .btn-xd-success {
-            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
-            box-shadow: 0 4px 0 #065f46, 0 8px 16px rgba(16, 185, 129, 0.3);
-        }
-        .btn-xd-success:hover:not(:disabled) { filter: brightness(1.08); }
-        .btn-xd-success:active:not(:disabled) { box-shadow: 0 1px 0 #065f46, 0 3px 8px rgba(16, 185, 129, 0.3); }
-
-        .btn-xd-danger {
-            background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
-            box-shadow: 0 4px 0 #991b1b, 0 8px 16px rgba(239, 68, 68, 0.3);
-        }
-        .btn-xd-danger:hover:not(:disabled) { filter: brightness(1.08); }
-        .btn-xd-danger:active:not(:disabled) { box-shadow: 0 1px 0 #991b1b, 0 3px 8px rgba(239, 68, 68, 0.3); }
-
-        .btn-xd-dark {
-            background: linear-gradient(180deg, #27334d 0%, #1e293b 100%);
-            box-shadow: 0 4px 0 #0f172a, 0 6px 12px rgba(0, 0, 0, 0.35);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-top: 1px solid rgba(255, 255, 255, 0.18);
-        }
-        .btn-xd-dark:hover:not(:disabled) { background: linear-gradient(180deg, #31405e 0%, #243146 100%); }
-        .btn-xd-dark:active:not(:disabled) { box-shadow: 0 1px 0 #0f172a, 0 3px 6px rgba(0, 0, 0, 0.35); }
-
-        /* Quiz Option Card 3D */
-        .option-xd {
-            background: linear-gradient(180deg, rgba(38, 49, 74, 0.95) 0%, rgba(26, 35, 54, 0.95) 100%);
-            box-shadow: 0 4px 0 #0f172a, 0 8px 15px rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-top: 1px solid rgba(255, 255, 255, 0.2);
-            transition: all 0.14s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .option-xd:hover:not(:disabled) {
-            transform: translateY(-2px);
-            border-color: rgba(99, 102, 241, 0.6);
-        }
-        .option-xd:active:not(:disabled) {
-            transform: translateY(3px);
-            box-shadow: 0 1px 0 #0f172a, 0 4px 8px rgba(0, 0, 0, 0.3);
-        }
-
-        .option-correct {
-            background: linear-gradient(180deg, #10b981 0%, #059669 100%) !important;
-            box-shadow: 0 4px 0 #064e3b, 0 0 18px rgba(16, 185, 129, 0.45) !important;
-            border-color: #6ee7b7 !important;
-        }
-
-        .option-wrong {
-            background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%) !important;
-            box-shadow: 0 4px 0 #7f1d1d, 0 0 18px rgba(239, 68, 68, 0.45) !important;
-            border-color: #fca5a5 !important;
-            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
-        }
-
-        @keyframes shake {
-            10%, 90% { transform: translate3d(-2px, 0, 0); }
-            20%, 80% { transform: translate3d(3px, 0, 0); }
-            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
-            40%, 60% { transform: translate3d(4px, 0, 0); }
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-4px); }
-        }
-        .animate-float { animation: float 3.5s ease-in-out infinite; }
-
-        .input-xd {
-            background: rgba(15, 23, 42, 0.85);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
-            transition: all 0.2s;
-        }
-        .input-xd:focus {
-            outline: none;
-            border-color: #6366f1;
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4), 0 0 0 2px rgba(99, 102, 241, 0.25);
-        }
-
-        /* Reference light-theme override for the home/benefits area */
-        body { font-family: "Kantumruy Pro", "Poppins", sans-serif; }
-        #view-home {
-            --light-bg: #f5f7fb;
-            --light-card: #ffffff;
-            --light-text: #0f172a;
-            --light-muted: #64748b;
-            --light-blue: #2563eb;
-        }
-        #view-home h2,
-        #view-home h3,
-        #view-home h4,
-        #view-home p,
-        #view-home span,
-        #view-home button {
-            font-family: "Kantumruy Pro", "Poppins", sans-serif;
-        }
-        #view-home > .xd-panel {
-            background: var(--light-card);
-            border: 1px solid #eef1f6;
-            box-shadow: 0 14px 28px rgba(15, 23, 42, 0.09);
-            backdrop-filter: none;
-            -webkit-backdrop-filter: none;
-        }
-        #view-home > .xd-panel:first-child {
-            background: linear-gradient(135deg, #f8fbff 0%, #ffffff 100%);
-        }
-        #view-home #home-hero-title {
-            color: #111827;
-            font-size: clamp(1.65rem, 4vw, 2.2rem);
-            line-height: 1.18;
-            letter-spacing: -0.02em;
-        }
-        #view-home #home-hero-desc {
-            color: #64748b;
-            font-size: 0.98rem;
-            line-height: 1.85;
-        }
-        #view-home .xd-panel .rounded-full,
-        #view-home .xd-panel [class*="rounded-full"] {
-            background: #eff6ff;
-            border-color: #dbeafe;
-        }
-        #view-home #home-benefits-grid {
-            display: grid;
-            grid-template-columns: repeat(1, minmax(0, 1fr));
-        }
-        @media (min-width: 640px) {
-            #view-home #home-benefits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
-        @media (min-width: 900px) {
-            #view-home #home-benefits-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        }
-        #view-home #home-benefits-grid > div {
-            min-height: 112px;
-            background: #fff;
-            border: 1px solid #eef1f6;
-            border-radius: 18px;
-            box-shadow: 0 10px 20px rgba(15, 23, 42, 0.08);
-            align-items: flex-start;
-        }
-        #view-home #home-benefits-grid > div > div {
-            width: 44px;
-            height: 44px;
-            border: 0;
-            border-radius: 14px;
-            background: #eef4ff;
-            color: #2563eb;
-        }
-        #view-home #home-benefits-grid p {
-            color: #475569;
-            line-height: 1.8;
-        }
-        #view-home .btn-xd {
-            border: 0;
-            border-top: 0;
-            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.12);
-        }
-
-        /* Glassmorphic XD Panel */
-        .xd-panel {
-            background: var(--card-bg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            box-shadow: 
-                0 14px 30px -10px rgba(0, 0, 0, 0.6),
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
-        }
-
-        /* 3D Tactile XD Button Base (Compact for Mobile) */
-        .btn-xd {
-            position: relative;
-            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
-            transform: translateY(0);
-            user-select: none;
-            cursor: pointer;
-            border-top: 1px solid rgba(255, 255, 255, 0.25);
-        }
-
-        .btn-xd:active:not(:disabled) {
-            transform: translateY(3px);
-        }
-
-        .btn-xd:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
-        }
-
-        /* Button Color Variants with 3D Depth Shadows */
-        .btn-xd-primary {
-            background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
-            box-shadow: 0 4px 0 #312e81, 0 8px 16px rgba(79, 70, 229, 0.35);
-        }
-        .btn-xd-primary:hover:not(:disabled) { filter: brightness(1.08); }
-        .btn-xd-primary:active:not(:disabled) { box-shadow: 0 1px 0 #312e81, 0 3px 8px rgba(79, 70, 229, 0.35); }
-
-        .btn-xd-cyan {
-            background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
-            box-shadow: 0 4px 0 #075985, 0 8px 16px rgba(2, 132, 199, 0.3);
-        }
-        .btn-xd-cyan:hover:not(:disabled) { filter: brightness(1.08); }
-        .btn-xd-cyan:active:not(:disabled) { box-shadow: 0 1px 0 #075985, 0 3px 8px rgba(2, 132, 199, 0.3); }
-
-        .btn-xd-amber {
-            background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
-            box-shadow: 0 4px 0 #78350f, 0 8px 16px rgba(245, 158, 11, 0.3);
-        }
-        .btn-xd-amber:hover:not(:disabled) { filter: brightness(1.08); }
-        .btn-xd-amber:active:not(:disabled) { box-shadow: 0 1px 0 #78350f, 0 3px 8px rgba(245, 158, 11, 0.3); }
-
-        .btn-xd-success {
-            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
-            box-shadow: 0 4px 0 #065f46, 0 8px 16px rgba(16, 185, 129, 0.3);
-        }
-        .btn-xd-success:hover:not(:disabled) { filter: brightness(1.08); }
-        .btn-xd-success:active:not(:disabled) { box-shadow: 0 1px 0 #065f46, 0 3px 8px rgba(16, 185, 129, 0.3); }
-
-        .btn-xd-danger {
-            background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
-            box-shadow: 0 4px 0 #991b1b, 0 8px 16px rgba(239, 68, 68, 0.3);
-        }
-        .btn-xd-danger:hover:not(:disabled) { filter: brightness(1.08); }
-        .btn-xd-danger:active:not(:disabled) { box-shadow: 0 1px 0 #991b1b, 0 3px 8px rgba(239, 68, 68, 0.3); }
-
-        .btn-xd-dark {
-            background: linear-gradient(180deg, #27334d 0%, #1e293b 100%);
-            box-shadow: 0 4px 0 #0f172a, 0 6px 12px rgba(0, 0, 0, 0.35);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-top: 1px solid rgba(255, 255, 255, 0.18);
-        }
-        .btn-xd-dark:hover:not(:disabled) { background: linear-gradient(180deg, #31405e 0%, #243146 100%); }
-        .btn-xd-dark:active:not(:disabled) { box-shadow: 0 1px 0 #0f172a, 0 3px 6px rgba(0, 0, 0, 0.35); }
-
-        /* Quiz Option Card 3D */
-        .option-xd {
-            background: linear-gradient(180deg, rgba(38, 49, 74, 0.95) 0%, rgba(26, 35, 54, 0.95) 100%);
-            box-shadow: 0 4px 0 #0f172a, 0 8px 15px rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-top: 1px solid rgba(255, 255, 255, 0.2);
-            transition: all 0.14s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .option-xd:hover:not(:disabled) {
-            transform: translateY(-2px);
-            border-color: rgba(99, 102, 241, 0.6);
-        }
-        .option-xd:active:not(:disabled) {
-            transform: translateY(3px);
-            box-shadow: 0 1px 0 #0f172a, 0 4px 8px rgba(0, 0, 0, 0.3);
-        }
-
-        .option-correct {
-            background: linear-gradient(180deg, #10b981 0%, #059669 100%) !important;
-            box-shadow: 0 4px 0 #064e3b, 0 0 18px rgba(16, 185, 129, 0.45) !important;
-            border-color: #6ee7b7 !important;
-        }
-
-        .option-wrong {
-            background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%) !important;
-            box-shadow: 0 4px 0 #7f1d1d, 0 0 18px rgba(239, 68, 68, 0.45) !important;
-            border-color: #fca5a5 !important;
-            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
-        }
-
-        @keyframes shake {
-            10%, 90% { transform: translate3d(-2px, 0, 0); }
-            20%, 80% { transform: translate3d(3px, 0, 0); }
-            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
-            40%, 60% { transform: translate3d(4px, 0, 0); }
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-4px); }
-        }
-        .animate-float { animation: float 3.5s ease-in-out infinite; }
-
-        .input-xd {
-            background: rgba(15, 23, 42, 0.85);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
-            transition: all 0.2s;
-        }
-        .input-xd:focus {
-            outline: none;
-            border-color: #6366f1;
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4), 0 0 0 2px rgba(99, 102, 241, 0.25);
-        }
-
-        /* Reference light-theme override for the home/benefits area */
-        body { font-family: "Kantumruy Pro", "Poppins", sans-serif; }
-        #view-home {
-            --light-bg: #f5f7fb;
-            --light-card: #ffffff;
-            --light-text: #0f172a;
-            --light-muted: #64748b;
-            --light-blue: #2563eb;
-        }
-        #view-home h2,
-        #view-home h3,
-        #view-home h4,
-        #view-home p,
-        #view-home span,
-        #view-home button {
-            font-family: "Kantumruy Pro", "Poppins", sans-serif;
-        }
-        #view-home > .xd-panel {
-            background: var(--light-card);
-            border: 1px solid #eef1f6;
-            box-shadow: 0 14px 28px rgba(15, 23, 42, 0.09);
-            backdrop-filter: none;
-            -webkit-backdrop-filter: none;
-        }
-        #view-home > .xd-panel:first-child {
-            background: linear-gradient(135deg, #f8fbff 0%, #ffffff 100%);
-        }
-        #view-home #home-hero-title {
-            color: #111827;
-            font-size: clamp(1.65rem, 4vw, 2.2rem);
-            line-height: 1.18;
-            letter-spacing: -0.02em;
-        }
-        #view-home #home-hero-desc {
-            color: #64748b;
-            font-size: 0.98rem;
-            line-height: 1.85;
-        }
-        #view-home .xd-panel .rounded-full,
-        #view-home .xd-panel [class*="rounded-full"] {
-            background: #eff6ff;
-            border-color: #dbeafe;
-        }
-        #view-home #home-benefits-grid {
-            display: grid;
-            grid-template-columns: repeat(1, minmax(0, 1fr));
-        }
-        @media (min-width: 640px) {
-            #view-home #home-benefits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
-        @media (min-width: 900px) {
-            #view-home #home-benefits-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        }
-        #view-home #home-benefits-grid > div {
-            min-height: 112px;
-            background: #fff;
-            border: 1px solid #eef1f6;
-            border-radius: 18px;
-            box-shadow: 0 10px 20px rgba(15, 23, 42, 0.08);
-            align-items: flex-start;
-        }
-        #view-home #home-benefits-grid > div > div {
-            width: 44px;
-            height: 44px;
-            border: 0;
-            border-radius: 14px;
-            background: #eef4ff;
-            color: #2563eb;
-        }
-        #view-home #home-benefits-grid p {
-            color: #475569;
-            line-height: 1.8;
-        }
-        #view-home .btn-xd {
-            border: 0;
-            border-top: 0;
-            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.12);
-        }
-
-        /* Glassmorphic XD Panel */
-        .xd-panel {
-            background: var(--card-bg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            box-shadow: 
-                0 14px 30px -10px rgba(0, 0, 0, 0.6),
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
-        }
-
-        /* 3D Tactile XD Button Base (Compact for Mobile) */
-        .btn-xd {
-            position: relative;
-            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
-            transform: translateY(0);
-            user-select: none;
-            cursor: pointer;
-            border-top: 1px solid rgba(255, 255, 255, 0.25);
-        }
-
-        .btn-xd:active:not(:disabled) {
-            transform: translateY(3px);
-        }
-
-        .btn-xd:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
-        }
-
-        /* Button Color Variants with 3D Depth Shadows */
-        .btn-xd-primary {
-            background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
-            box-shadow: 0 4px 0 #312e81, 0 8px 16px rgba(79, 70, 229, 0.35);
-        }
-        .btn-xd-primary:hover:not(:disabled) { filter: brightness(1.08); }
-        .btn-xd-primary:active:not(:disabled) { box-shadow: 0 1px 0 #312e81, 0 3px 8px rgba(79, 70, 229, 0.35); }
-
-        .btn-xd-cyan {
-            background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
-            box-shadow: 0 4px 0 #075985, 0 8px 16px rgba(2, 132, 199, 0.3);
-        }
-        .btn-xd-cyan:hover:not(:disabled) { filter: brightness(1.08); }
-        .btn-xd-cyan:active:not(:disabled) { box-shadow: 0 1px 0 #075985, 0 3px 8px rgba(2, 132, 199, 0.3); }
-
-        .btn-xd-amber {
-            background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
-            box-shadow: 0 4px 0 #78350f, 0 8px 16px rgba(245, 158, 11, 0.3);
-        }
-        .btn-xd-amber:hover:not(:disabled) { filter: brightness(1.08); }
-        .btn-xd-amber:active:not(:disabled) { box-shadow: 0 1px 0 #78350f, 0 3px 8px rgba(245, 158, 11, 0.3); }
-
-        .btn-xd-success {
-            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
-            box-shadow: 0 4px 0 #065f46, 0 8px 16px rgba(16, 185, 129, 0.3);
-        }
-        .btn-xd-success:hover:not(:disabled) { filter: brightness(1.08); }
-        .btn-xd-success:active:not(:disabled) { box-shadow: 0 1px 0 #065f46, 0 3px 8px rgba(16, 185, 129, 0.3); }
-
-        .btn-xd-danger {
-            background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
-            box-shadow: 0 4px 0 #991b1b, 0 8px 16px rgba(239, 68, 68, 0.3);
-        }
-        .btn-xd-danger:hover:not(:disabled) { filter: brightness(1.08); }
-        .btn-xd-danger:active:not(:disabled) { box-shadow: 0 1px 0 #991b1b, 0 3px 8px rgba(239, 68, 68, 0.3); }
-
-        .btn-xd-dark {
-            background: linear-gradient(180deg, #27334d 0%, #1e293b 100%);
-            box-shadow: 0 4px 0 #0f172a, 0 6px 12px rgba(0, 0, 0, 0.35);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-top: 1px solid rgba(255, 255, 255, 0.18);
-        }
-        .btn-xd-dark:hover:not(:disabled) { background: linear-gradient(180deg, #31405e 0%, #243146 100%); }
-        .btn-xd-dark:active:not(:disabled) { box-shadow: 0 1px 0 #0f172a, 0 3px 6px rgba(0, 0, 0, 0.35); }
-
-        /* Reference Benefits Cards (Exact 3-Card Layout) */
-        #home-benefits-grid {
-            display: grid;
-            grid-template-columns: repeat(1, minmax(0, 1fr));
-            gap: 14px;
-        }
-        @media (min-width: 640px) {
-            #home-benefits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
-        @media (min-width: 900px) {
-            #home-benefits-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        }
-        .reference-benefit-card {
-            display: flex;
-            flex-direction: column;
-        }
-        .reference-benefit-icon {
-            position: static;
-            width: auto;
-            height: 48px;
-            border-radius: 0;
-            background: transparent;
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            flex-direction: row;
-            gap: 12px;
-        }
-        .reference-benefit-icon > i {
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
-            background: #edf4ff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #2563eb;
-        }
-        .reference-benefit-number {
-            position: static;
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
-            background: #edf4ff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 1rem;
-            color: #2563eb;
-        }
-        .reference-benefit-copy {
-            margin-top: 16px;
-        }
-
-        /* ==================== ANIMATED GRADIENT BACKGROUND ==================== */
-        @keyframes gradient-animation {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-        .animated-gradient {
-            background: linear-gradient(270deg, #4f46e5, #6366f1, #4f46e5);
-            background-size: 300% 300%;
-            animation: gradient-animation 6s ease-in-out infinite;
-        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-indigo-500 selection:text-white text-sm sm:text-base">
@@ -1871,7 +1102,7 @@
                             <div class="flex flex-col sm:flex-row gap-2">
                                 <input type="text" id="civ-image" required placeholder="https://... ឬចុចប៊ូតុងបង្ហោះរូប"
                                     class="input-xd flex-grow px-3.5 py-2.5 rounded-xl text-white text-xs">
-                                <label class="btn-xd btn-xd-amber px-3.5 py-2.5 rounded-xl font-bold text-xs text-white flex items-center gap-1.5 cursor-pointer shrink-0">
+                                <label class="btn-xd btn-xd-amber px-4 py-2.5 rounded-xl font-bold text-xs text-white flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
                                     <i class="fa-solid fa-image"></i>
                                     <span>ជ្រើសរូបភាព</span>
                                     <input type="file" accept="image/*" onchange="handleImageUpload(event, 'civ-image', 640)" class="hidden">
@@ -1971,7 +1202,7 @@
 
                     <!-- Home Hero & Benefits Editor -->
                     <div class="bg-slate-900/60 p-4 rounded-xl border border-white/10 space-y-3">
-                        <h4 class="text-xs font-extrabold text-emerald-400">កែប្រែអត្ថបទទំព័រដើម & អត្ថប្រយោជន៍ Bongo Quiz</h4>
+                        <h4 class="text-xs font-bold text-emerald-400">កែប្រែអត្ថបទទំព័រដើម & អត្ថប្រយោជន៍ Bongo Quiz</h4>
                         <div>
                             <label class="block text-[11px] text-slate-400 mb-1">ចំណងជើងធំទំព័រដើម</label>
                             <input type="text" id="set-hero-title" required class="input-xd w-full px-3 py-2 rounded-xl text-white text-xs">
@@ -2376,49 +1607,6 @@
             if (mToolbar) mToolbar.innerHTML = html;
         }
 
-        function renderReferenceBenefits() {
-            const grid = document.getElementById('home-benefits-grid');
-            if (!grid) return;
-
-            const cards = [
-                {
-                    number: '1',
-                    icon: 'fa-award',
-                    title: 'សិក្សាឆ្លាតវៃ',
-                    text: 'ពង្រឹងសមត្ថភាពគិតតាមរយៈការធ្វើលំហាត់ និងសំណួរចំណេះដឹងទូទៅ។'
-                },
-                {
-                    number: '2',
-                    icon: 'fa-paper-plane',
-                    title: 'ភ្ជាប់ Telegram',
-                    text: 'ទទួលសំណួរថ្មី និងព័ត៌មានពីវេទិកាតាមរយៈ Telegram Channel។'
-                },
-                {
-                    number: '3',
-                    icon: 'fa-landmark',
-                    title: 'សិក្សាអរិយធម៌ខ្មែរ',
-                    text: 'រៀនអំពីប្រាសាទ ប្រវត្តិសាស្ត្រ និងមរតកវប្បធម៌ខ្មែរដ៏រុងរឿង។'
-                }
-            ];
-
-            grid.innerHTML = cards.map(card => `
-                <div class="reference-benefit-card">
-                    <div class="reference-benefit-icon">
-                        <span class="reference-benefit-number">${card.number}</span>
-                        <i class="fa-solid ${card.icon}" aria-hidden="true"></i>
-                    </div>
-                    <div class="reference-benefit-copy">
-                        <h4>${escapeHTML(card.title)}</h4>
-                        <p>${escapeHTML(card.text)}</p>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            renderReferenceBenefits();
-        });
-
         const DEFAULT_QUESTIONS = [
             {
                 id: 'q1',
@@ -2473,7 +1661,7 @@
                 grade: 'ថ្នាក់ទី ៨',
                 topic: 'ប្រមាណវិធីឫសការេ និងស្វ័យគុណ',
                 problem: 'គណនាតម្លៃនៃកន្សោម៖ A = √(64) + 2³ × 3 - 4²',
-                options: ['12', '16', '24', '១៨'],
+                options: ['12', '16', '24', '8'],
                 correctIndex: 1,
                 hint: 'គណនាតម្លៃឫសការេ √64 = 8 និងស្វ័យគុណ 2³ = 8, 4² = 16 ជាមុនសិន។',
                 solution: 'ជំហានទី ១៖ គណនា √(64) = 8\nជំហានទី ២៖ គណនា 2³ = 8 និង 4² = 16\nជំហានទី ៣៖ ជំនួសចូល A = 8 + (8 × 3) - 16\nជំហានទី ៤៖ A = 8 + 24 - 16 = 16'
@@ -3265,7 +2453,7 @@
                         <div class="flex items-center justify-between flex-wrap gap-1">
                             <span class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
                                 <i class="fa-solid fa-star"></i>
-                                <span>សំណួរវាស់ស្ទង់ការអាន (ឆ្លើយត្រូវទទួលបាន +1 ផ្កាយ ⭐)</span>
+                                <span>សំណួរវាស់ស្ទង់ការអាន (ឆ្លើយត្រូវទទួលបាន +1 ⭐)</span>
                             </span>
                             ${isAnswered ? '<span class="text-[11px] font-bold text-emerald-400">✅ បានទទួលផ្កាយរួចហើយ</span>' : ''}
                         </div>
@@ -3292,7 +2480,7 @@
             if (idx === -1) {
                 userProgress.likedCivIds.push(id);
                 c.likes = (c.likes || 0) + 1;
-                       } else {
+            } else {
                 userProgress.likedCivIds.splice(idx, 1);
                 c.likes = Math.max(0, (c.likes || 1) - 1);
             }
@@ -3529,11 +2717,11 @@
                 questions.splice(idx, 1);
                 saveQuestionsToStorage();
                 renderAdminQuestionsList();
-                showToast('លុបសំណួរជោគជ័យ!', 'info');
+                showToast('លុបសំណួរដោយជោគជ័យ!', 'success');
             }
         }
 
-        // Math Exercises Admin CRUD
+        // Normal & Hard Math Exercises Admin CRUD
         function renderAdminMathList() {
             const container = document.getElementById('admin-math-list');
             container.innerHTML = mathExercises.map(m => {
@@ -3542,10 +2730,15 @@
                     <div class="bg-slate-900/70 p-4 sm:p-5 rounded-xl border border-white/10 flex flex-col sm:flex-row items-start justify-between gap-3">
                         <div class="flex-1 min-w-0">
                             <p class="text-xs font-semibold text-slate-400 mb-1.5">
-                                [${isEdited ? 'លំហាត់ថ្មី' : 'លំហាត់ធម្មតា'}] ${escapeHTML(m.topic)} - ${escapeHTML(m.grade)}
+                                [${isEdited ? 'លំហាត់ថ្មី' : 'លំហាត់គណិតវិទ្យា'}] ${escapeHTML(m.problem)}
                             </p>
-                            <div class="text-sm sm:text-base font-math leading-snug whitespace-pre-line">
-                                ${escapeHTML(m.problem)}
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                ${m.options.map((opt, idx) => `
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="text-xs font-bold text-indigo-300">${String.fromCharCode(65 + idx)}</span>
+                                        <span class="text-xs text-slate-300">${escapeHTML(opt)}</span>
+                                    </div>
+                                `).join('')}
                             </div>
                         </div>
 
@@ -3570,7 +2763,7 @@
                 mathExercises.splice(idx, 1);
                 saveMathToStorage();
                 renderAdminMathList();
-                showToast('លុបលំហាត់ជោគជ័យ!', 'info');
+                showToast('លុបលំហាត់ដោយជោគជ័យ!', 'success');
             }
         }
 
@@ -3578,11 +2771,11 @@
             const m = mathExercises.find(item => item.id === id);
             if (!m) return;
             document.getElementById('edit-math-id').value = m.id;
-            document.getElementById('math-grade').value = m.grade || 'ថ្នាក់ទី ៧';
+            document.getElementById('math-grade').value = m.grade;
             document.getElementById('math-topic').value = m.topic;
             document.getElementById('math-problem').value = m.problem;
             m.options.forEach((opt, i) => document.getElementById(`math-opt-${i}`).value = opt);
-            selectMathCorrectOption(0);
+            selectMathCorrectOption(m.correctIndex);
             document.getElementById('math-hint').value = m.hint || '';
             document.getElementById('math-solution').value = m.solution;
             document.getElementById('math-form-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-amber-400"></i><span>កែប្រែលំហាត់គណិតវិទ្យា</span>';
@@ -3596,17 +2789,19 @@
             document.getElementById('math-problem').value = '';
             document.getElementById('math-hint').value = '';
             document.getElementById('math-solution').value = '';
-            document.getElementById('math-exercise-toolbar').querySelectorAll('.btn-xd-success, .btn-xd-dark').forEach(btn => {
-                btn.classList.remove('btn-xd-success', 'text-white');
-                btn.classList.add('btn-xd-dark', 'text-slate-300');
-                btn.querySelector('i').classList.remove('fa-check-circle');
-                btn.querySelector('i').classList.add('fa-regular', 'fa-circle');
-            });
+            document.getElementById('math-correct-btn-0').classList.remove('btn-xd-success');
+            document.getElementById('math-correct-btn-0').classList.add('btn-xd-dark');
+            document.getElementById('math-correct-btn-1').classList.remove('btn-xd-success');
+            document.getElementById('math-correct-btn-1').classList.add('btn-xd-dark');
+            document.getElementById('math-correct-btn-2').classList.remove('btn-xd-success');
+            document.getElementById('math-correct-btn-2').classList.add('btn-xd-dark');
+            document.getElementById('math-correct-btn-3').classList.remove('btn-xd-success');
+            document.getElementById('math-correct-btn-3').classList.add('btn-xd-dark');
+            document.getElementById('math-form-title').innerHTML = '<i class="fa-solid fa-square-plus text-emerald-400"></i><span>បង្កើតលំហាត់គណិតវិទ្យាថ្មី</span>';
             document.getElementById('cancel-math-edit-btn').classList.add('hidden');
-            document.getElementById('math-form-title').innerHTML = '<i class="fa-solid fa-square-root-variable text-cyan-400"></i><span>បង្កើតលំហាត់គណិតវិទ្យាដោះស្រាយថ្មី</span>';
         }
 
-        function handleSaveMathExercise(e) {
+        async function handleSaveMathExercise(e) {
             e.preventDefault();
             const editId = document.getElementById('edit-math-id').value;
             const grade = document.getElementById('math-grade').value;
@@ -3632,6 +2827,9 @@
                 const newM = { id: 'math_' + Date.now(), grade, topic, problem, options, correctIndex, hint, solution };
                 mathExercises.unshift(newM);
                 showToast('បានបន្ថែមលំហាត់ថ្មីជោគជ័យ!', 'success');
+                if (telegramConfig.botToken && telegramConfig.chatId && telegramConfig.autoSend) {
+                    await sendQuestionToTelegram(newM);
+                }
             }
 
             saveMathToStorage();
@@ -3640,110 +2838,43 @@
             renderAdminMathList();
         }
 
-        function renderAdminCivList() {
-            const container = document.getElementById('admin-civ-list');
-            container.innerHTML = civilizations.map(c => {
-                const isEdited = !!c.id.startsWith('civ_');
-                return `
-                    <div class="bg-slate-900/70 p-4 sm:p-5 rounded-xl border border-white/10 flex flex-col sm:flex-row items-start justify-between gap-3">
-                        <div class="flex-1 min-w-0">
-                            <p class="text-xs font-semibold text-slate-400 mb-1.5">
-                                [${isEdited ? 'អត្ថបទថ្មី' : 'អត្ថបទធម្មតា'}] ${escapeHTML(c.title)}
-                            </p>
-                            <div class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                                ${escapeHTML(c.content.slice(0, 100))}...
-                            </div>
-                        </div>
+        function populateAdminForms() {
+            // Site Identity & Settings
+            document.getElementById('set-site-name').value = settings.siteName;
+            document.getElementById('set-admin-pin').value = settings.adminPin;
+            document.getElementById('set-hard-cost').value = settings.hardUnlockCost;
+            document.getElementById('set-hero-title').value = settings.heroTitle;
+            document.getElementById('set-hero-desc').value = settings.heroDesc;
+            document.getElementById('set-benefits-text').value = settings.benefitsList.join('\n');
 
-                        <div class="flex flex-col gap-2 shrink-0">
-                            <button type="button" onclick="editCivilization('${c.id}')" class="btn-xd btn-xd-primary px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5">
-                                <i class="fa-solid fa-pen-to-square"></i>
-                                <span>កែប្រែ</span>
-                            </button>
-                            <button type="button" onclick="deleteCivilization('${c.id}')" class="btn-xd btn-xd-danger px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5">
-                                <i class="fa-solid fa-trash"></i>
-                                <span>លុប</span>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+            // Creator Profile
+            document.getElementById('set-creator-name').value = settings.creatorName;
+            document.getElementById('set-creator-email').value = settings.creatorEmail;
+            document.getElementById('set-tg-label').value = settings.tgLabel;
+            document.getElementById('set-tg-url').value = settings.tgUrl;
+            document.getElementById('set-fb-label').value = settings.fbLabel;
+            document.getElementById('set-fb-url').value = settings.fbUrl;
+
+            // Telegram Bot
+            document.getElementById('tg-bot-token').value = telegramConfig.botToken;
+            document.getElementById('tg-chat-id').value = telegramConfig.chatId;
+            document.getElementById('tg-auto-send').checked = telegramConfig.autoSend;
+            document.getElementById('tg-send-mode').value = telegramConfig.sendMode;
         }
 
-        function deleteCivilization(id) {
-            const idx = civilizations.findIndex(c => c.id === id);
-            if (idx !== -1) {
-                civilizations.splice(idx, 1);
-                saveCivToStorage();
-                renderAdminCivList();
-                showToast('លុបអត្ថបទជោគជ័យ!', 'info');
-            }
-        }
+        async function sendQuestionToTelegram(question) {
+            const text = `📚 សំណួរ​ថ្មីពី​វេបសាយ ${settings.siteName}:\n\n` +
+                        `សំណួរ៖ ${question.question}\n` +
+                        `ជម្រើស A: ${question.options[0]}\n` +
+                        `ជម្រើស B: ${question.options[1]}\n` +
+                        `ជម្រើស C: ${question.options[2]}\n` +
+                        `ជម្រើស D: ${question.options[3]}\n` +
+                        `ចម្លើយពិត: ${String.fromCharCode(65 + question.correctIndex)}\n\n` +
+                        `🔗 ចូលរួមលេងនៅ ${settings.siteName} - ${window.location.href}`;
 
-        function editCivilization(id) {
-            const c = civilizations.find(item => item.id === id);
-            if (!c) return;
-            document.getElementById('edit-civ-id').value = c.id;
-            document.getElementById('civ-title').value = c.title;
-            document.getElementById('civ-image').value = c.image;
-            document.getElementById('civ-content').value = c.content;
-            document.getElementById('civ-q-text').value = c.quizQuestion;
-            c.quizOptions.forEach((opt, i) => document.getElementById(`civ-opt-${i}`).value = opt);
-            document.getElementById('civ-correct-idx').value = c.quizCorrectIndex;
-            document.getElementById('civ-form-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-amber-400"></i><span>កែប្រែអត្ថបទអរិយធម៌ខ្មែរ</span>';
-            document.getElementById('cancel-civ-edit-btn').classList.remove('hidden');
-        }
-
-        function resetCivForm() {
-            document.getElementById('edit-civ-id').value = '';
-            document.getElementById('civ-title').value = '';
-            document.getElementById('civ-image').value = '';
-            document.getElementById('civ-content').value = '';
-            document.getElementById('civ-q-text').value = '';
-            document.getElementById('civ-opt-0').value = '';
-            document.getElementById('civ-opt-1').value = '';
-            document.getElementById('civ-opt-2').value = '';
-            document.getElementById('civ-correct-idx').value = '0';
-            document.getElementById('cancel-civ-edit-btn').classList.add('hidden');
-            document.getElementById('civ-form-title').innerHTML = '<i class="fa-solid fa-gopuram text-amber-400"></i><span>បន្ថែមអត្ថបទ & រូបភាពអរិយធម៌ខ្មែរ</span>';
-        }
-
-        function handleSaveCivilization(e) {
-            e.preventDefault();
-            const editId = document.getElementById('edit-civ-id').value;
-            const title = document.getElementById('civ-title').value.trim();
-            const image = document.getElementById('civ-image').value.trim();
-            const content = document.getElementById('civ-content').value.trim();
-            const quizQuestion = document.getElementById('civ-q-text').value.trim();
-            const quizOptions = [
-                document.getElementById('civ-opt-0').value.trim(),
-                document.getElementById('civ-opt-1').value.trim(),
-                document.getElementById('civ-opt-2').value.trim()
-            ];
-            const quizCorrectIndex = parseInt(document.getElementById('civ-correct-idx').value, 10) || 0;
-
-            if (editId) {
-                const idx = civilizations.findIndex(c => c.id === editId);
-                if (idx !== -1) {
-                    civilizations[idx] = { ...civilizations[idx], title, image, content, quizQuestion, quizOptions, quizCorrectIndex };
-                }
-                showToast('បានកែប្រែអត្ថបទជោគជ័យ!', 'success');
-            } else {
-                const newCiv = { id: 'civ_' + Date.now(), title, image, content, quizQuestion, quizOptions, quizCorrectIndex };
-                civilizations.unshift(newCiv);
-                showToast('បានបន្ថែមអត្ថបទថ្មីជោគជ័យ!', 'success');
-            }
-
-            saveCivToStorage();
-            resetCivForm();
-            renderAdminCivList();
-        }
-
-        function sendQuestionToTelegram(question) {
-            const text = `សំណួរថ្មី៖ ${question.question}\nជម្រើស៖ ${question.options.join(' / ')}\nចម្លើយត្រឹមត្រូវ៖ ${question.options[question.correctIndex]}`;
-            return fetch(`https://api.telegram.org/bot${telegramConfig.botToken}/sendMessage`, {
+            const res = await fetch('https://api.telegram.org/bot' + telegramConfig.botToken + '/sendMessage', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                contentType: 'application/json',
                 body: JSON.stringify({
                     chat_id: telegramConfig.chatId,
                     text: text,
@@ -3751,19 +2882,8 @@
                     disable_web_page_preview: true
                 })
             });
+            return res.json();
         }
-
-        /* =====================================================================
-           9. INITIALIZATION & EVENT LISTENERS
-           ===================================================================== */
-        document.addEventListener('DOMContentLoaded', () => {
-            loadAppState();
-            updateStarDisplays();
-            renderMathToolbars();
-            renderAdminQuestionsList();
-            renderAdminMathList();
-            renderAdminCivList();
-            switchView('home');
-        });
     </script>
 </body>
+</html>
