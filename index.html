@@ -182,7 +182,7 @@
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed top-4 right-3 left-3 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
 
-    <!-- SECRET ADMIN PIN MODAL (Only triggered by 5x tap on Logo or Ctrl+Shift+A) -->
+    <!-- SECRET ADMIN PIN MODAL (Only triggered by 10 taps on the site name) -->
     <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
         <div class="xd-panel rounded-2xl p-5 sm:p-7 max-w-sm w-full border border-indigo-500/30">
             <div class="text-center mb-5">
@@ -211,17 +211,10 @@
     <header class="sticky top-0 z-40 xd-panel border-b border-white/10">
         <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
             
-            <!-- Brand Logo & Name (SECRET TRIGGER: Tap 5 times rapidly to open Admin PIN) -->
-            <div id="secret-brand-trigger" onclick="handleSecretBrandTap()" class="flex items-center gap-2.5 cursor-pointer select-none min-w-0">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-400 p-0.5 shadow-md shrink-0">
-                    <div class="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center overflow-hidden" id="header-logo-inner">
-                        <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                        </svg>
-                    </div>
-                </div>
+            <!-- Brand Logo & Name (SECRET TRIGGER: Tap 10 times on the name to open Admin PIN) -->
+            <div id="secret-brand-trigger" class="flex items-center gap-2.5 cursor-pointer select-none min-w-0">
                 <div class="truncate">
-                    <h1 id="header-site-name" class="font-display font-extrabold text-base sm:text-xl tracking-tight bg-gradient-to-r from-white via-indigo-200 to-cyan-300 bg-clip-text text-transparent truncate">
+                    <h1 id="header-site-name" onclick="handleSecretBrandTap()" class="font-display font-extrabold text-base sm:text-xl tracking-tight bg-gradient-to-r from-white via-indigo-200 to-cyan-300 bg-clip-text text-transparent truncate">
                         Nato Novex
                     </h1>
                     <p class="text-[10px] sm:text-xs text-slate-400 truncate">សំណួរ គណិតវិទ្យា & អរិយធម៌ខ្មែរ</p>
@@ -492,7 +485,7 @@
                 <div>
                     <h4 class="text-xs sm:text-sm font-extrabold text-amber-300">📝 សេចក្តីណែនាំមុនពេលជ្រើសរើសចម្លើយ៖</h4>
                     <p class="text-xs text-slate-200 leading-relaxed mt-0.5">
-                        សូមប្អូនៗសិស្សានុសិស្សយក <strong>ក្រដាសព្រាង សៀវភៅ និងប៊ិច</strong> មកគណនាដោះស្រាយលំហាត់ដោយផ្ទាល់ដៃជាមុនសិន មុននឹងចុចជ្រើសរើសប្រអប់ចម្លើយត្រឹមត្រូវ ដើម្បីពង្រឹងសមត្ថភាពគិតពិតប្រាកដ!
+                        សូមប្អូនៗសិស្សានុសិស្សយក <strong>ក្រដាសព្រាង សៀវភៅ និងប៊ិច</strong> មកគណនាដោះស្រាយលំហាត់ដោយផ្ទាល់ដៃជាមុនសិន មុននឹងចុចជ្រើសរើសប្រអប់ចម្លើយត្រឹមត្រូវ ដើម្បីពង្រឹងសមត្ថិភាពគិតពិតប្រាកដ!
                     </p>
                 </div>
             </div>
@@ -1057,32 +1050,6 @@
                                 <label class="block text-[11px] text-slate-400 mb-1">អ៊ីមែលទំនាក់ទំនង (Email)</label>
                                 <input type="email" id="set-creator-email" placeholder="hello@natonovex.com" class="input-xd w-full px-3 py-2 rounded-xl text-white text-xs">
                             </div>
-                            <div class="sm:col-span-2">
-                                <label class="block text-[11px] text-slate-400 mb-1">រូបភាពពិតអ្នកបង្កើត</label>
-                                <div class="flex gap-2">
-                                    <input type="text" id="set-creator-avatar" class="input-xd flex-grow px-3 py-2 rounded-xl text-white text-xs">
-                                    <label class="btn-xd btn-xd-dark px-3 py-2 rounded-xl text-xs text-cyan-300 cursor-pointer shrink-0">
-                                        <i class="fa-solid fa-camera"></i>
-                                        <input type="file" accept="image/*" onchange="handleImageUpload(event, 'set-creator-avatar', 200)" class="hidden">
-                                    </label>
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block text-[11px] text-sky-400 mb-1">ឈ្មោះប៊ូតុង Telegram</label>
-                                <input type="text" id="set-tg-label" required class="input-xd w-full px-3 py-2 rounded-xl text-white text-xs">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] text-sky-400 mb-1">URL គណនី Telegram ផ្ទាល់</label>
-                                <input type="url" id="set-tg-url" required class="input-xd w-full px-3 py-2 rounded-xl text-white text-xs font-mono">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] text-blue-400 mb-1">ឈ្មោះប៊ូតុង Facebook</label>
-                                <input type="text" id="set-fb-label" required class="input-xd w-full px-3 py-2 rounded-xl text-white text-xs">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] text-blue-400 mb-1">URL គណនី Facebook ផ្ទាល់</label>
-                                <input type="url" id="set-fb-url" required class="input-xd w-full px-3 py-2 rounded-xl text-white text-xs font-mono">
-                            </div>
                         </div>
                     </div>
 
@@ -1161,33 +1128,11 @@
                 <!-- Brand & Website Overview (5 Cols) -->
                 <div class="md:col-span-5 space-y-3">
                     <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 p-0.5 shadow-md shrink-0">
-                            <div class="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center overflow-hidden" id="footer-logo-inner">
-                                <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                                </svg>
-                            </div>
-                        </div>
                         <span class="font-display font-extrabold text-lg text-white footer-site-name">Nato Novex</span>
                     </div>
                     <p id="footer-about-desc" class="text-slate-400 text-xs leading-relaxed">
                         វេទិកាសិក្សា និងកម្សាន្តបែបទំនើប សម្រាប់ឆ្លើយសំណួរចំណេះដឹងទូទៅ ដោះស្រាយលំហាត់គណិតវិទ្យា និងស្វែងយល់ពីអរិយធម៌ខ្មែរដ៏រុងរឿង ភ្ជាប់ផ្ទាល់ជាមួយ Telegram។
                     </p>
-
-                    <!-- Creator Mini Profile Card -->
-                    <div class="pt-2 flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl p-0.5 bg-gradient-to-tr from-cyan-400 via-indigo-500 to-purple-500 shrink-0">
-                            <img id="footer-creator-avatar" 
-                                src="https://ui-avatars.com/api/?name=Nato+Novex&background=0f172a&color=38bdf8&bold=true&size=128" 
-                                onerror="this.src='https://ui-avatars.com/api/?name=Nato+Novex&background=0f172a&color=38bdf8&bold=true&size=128'"
-                                alt="Creator Avatar" 
-                                class="w-full h-full object-cover rounded-[10px] bg-slate-900">
-                        </div>
-                        <div>
-                            <span class="text-[10px] uppercase tracking-wider text-cyan-400 font-bold block">បង្កើត និងគ្រប់គ្រងដោយ</span>
-                            <h4 id="footer-creator-name" class="text-xs sm:text-sm font-extrabold text-white">Nato Novex</h4>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- Column 1: កម្មវិធី (Programs) -->
@@ -1353,7 +1298,7 @@
         }
 
         /* =====================================================================
-           2. SECRET ADMIN ACCESS (5x TAP ON LOGO OR CTRL+SHIFT+A)
+           2. SECRET ADMIN ACCESS (10x TAP ON SITE NAME)
            ===================================================================== */
         let secretTapCount = 0;
         let secretTapTimer = null;
@@ -1365,20 +1310,13 @@
                 secretTapCount = 0;
             }, 1500);
 
-            if (secretTapCount >= 5) {
+            if (secretTapCount >= 10) {
                 secretTapCount = 0;
                 requestAdminAccess();
             } else if (secretTapCount === 1) {
                 switchView('home');
             }
         }
-
-        document.addEventListener('keydown', (e) => {
-            if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
-                e.preventDefault();
-                requestAdminAccess();
-            }
-        });
 
         /* =====================================================================
            3. STATE MANAGEMENT & STORAGE
@@ -1520,7 +1458,7 @@
                 grade: 'ថ្នាក់ទី ៨',
                 topic: 'ប្រមាណវិធីឫសការេ និងស្វ័យគុណ',
                 problem: 'គណនាតម្លៃនៃកន្សោម៖ A = √(64) + 2³ × 3 - 4²',
-                options: ['12', '16', '24', '8'],
+                options: ['12', '16', '24', '១៨'],
                 correctIndex: 1,
                 hint: 'គណនាតម្លៃឫសការេ √64 = 8 និងស្វ័យគុណ 2³ = 8, 4² = 16 ជាមុនសិន។',
                 solution: 'ជំហានទី ១៖ គណនា √(64) = 8\nជំហានទី ២៖ គណនា 2³ = 8 និង 4² = 16\nជំហានទី ៣៖ ជំនួសចូល A = 8 + (8 × 3) - 16\nជំហានទី ៤៖ A = 8 + 24 - 16 = 16'
@@ -1563,7 +1501,7 @@
                 options: ['f\'(2) = 5', 'f\'(2) = 1', 'f\'(2) = -1', 'f\'(2) = 3'],
                 correctIndex: 1,
                 hint: 'រក f\'(x) = 3x² - 8x + 5 រួចជំនួស x = 2 ចូល។',
-                solution: 'ជំហានទី ១៖ គណនាដេរីវេ f\'(x) = 3x² - 8x + 5\nជំហានទី ២៖ ជំនួស x = 2 ចូល f\'(2) = 3(2)² - 8(2) + 5 = 12 - 16 + 5 = 1'
+                solution: 'ជំហានទី ១៖ គណនា f\'(x) = 3x² - 8x + 5\nជំហានទី ២៖ ជំនួស x = 2 ចូល f\'(2) = 3(2)² - 8(2) + 5 = 12 - 16 + 5 = 1'
             }
         ];
 
@@ -1618,7 +1556,7 @@
             ],
             creatorName: 'Nato Novex',
             creatorEmail: 'hello@natonovex.com',
-            creatorAvatar: 'https://ui-avatars.com/api/?name=Nato+Novex&background=1e1b4b&color=38bdf8&bold=true&size=200',
+            creatorAvatar: '',
             tgLabel: 'Telegram',
             tgUrl: 'https://t.me/telegram',
             fbLabel: 'Facebook',
@@ -2036,10 +1974,10 @@
                             <span class="px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 font-bold text-xs">
                                 លំហាត់ទី ${currentMathIdx + 1}
                             </span>
-                            <span class="text-xs sm:text-sm font-bold text-slate-200">${escapeHTML(m.topic)}</span>
+                                                       <span class="text-xs sm:text-sm font-bold text-slate-200">${escapeHTML(m.topic)}</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            ${isSolvedPreviously ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">✅ បានទទួលផ្កាយរួចហើយ (+1 ⭐)</span>' : '<span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold">+1 ⭐</span>'}
+                            ${isSolvedPreviously ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">✅ បានទទួលផ្កាយរួចហើយ (+1 ⭐)</span>' : '<span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">+1 ⭐</span>'}
                         </div>
                     </div>
 
@@ -2080,26 +2018,12 @@
                         </div>
                     </div>
 
-                    <!-- Navigation & Solution Controls (Previous, Solution, Next Exercise) -->
-                    <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-white/10">
-                        <div class="flex items-center gap-2">
-                            <button type="button" onclick="prevMathExercise()" ${currentMathIdx === 0 ? 'disabled' : ''}
-                                class="btn-xd btn-xd-dark px-3.5 py-2.5 rounded-xl font-bold text-xs text-slate-200 flex items-center gap-1.5">
-                                <i class="fa-solid fa-arrow-left"></i>
-                                <span>មុន</span>
-                            </button>
-
-                            <button type="button" onclick="toggleMathSolution(${escapeHTML(JSON.stringify(String(m.id)))})"
-                                class="btn-xd btn-xd-dark px-3.5 py-2.5 rounded-xl font-bold text-xs text-cyan-300 flex items-center gap-1.5">
-                                <i class="fa-solid fa-lightbulb"></i>
-                                <span>សម្រាយបញ្ជាក់</span>
-                            </button>
-                        </div>
-
-                        <button type="button" onclick="nextMathExercise(${totalInGrade})"
-                            class="btn-xd btn-xd-cyan px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white flex items-center gap-2">
-                            <span>${currentMathIdx + 1 < totalInGrade ? 'លំហាត់បន្ទាប់' : 'ត្រឡប់ទៅលំហាត់ទី ១'}</span>
-                            <i class="fa-solid fa-arrow-right"></i>
+                    <!-- Action Button to View Step-by-Step Solution -->
+                    <div class="flex justify-end pt-1">
+                        <button type="button" onclick="toggleMathSolution(${escapeHTML(JSON.stringify(String(m.id)))})"
+                            class="btn-xd btn-xd-dark px-4 py-2 rounded-xl font-bold text-xs text-cyan-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-lightbulb"></i>
+                            <span>មើលគន្លឹះ & សម្រាយបញ្ជាក់</span>
                         </button>
                     </div>
 
@@ -2116,147 +2040,6 @@
                     </div>
                 </div>
             `;
-        }
-
-        function nextMathExercise(totalInGrade) {
-            if (currentMathIdx + 1 < totalInGrade) {
-                currentMathIdx++;
-            } else {
-                currentMathIdx = 0;
-                showToast(`🎉 អ្នកបានមើលគ្រប់លំហាត់ទាំងអស់ក្នុង ${selectedMathGrade} រួចហើយ!`, 'info');
-            }
-            renderMathExercisesList();
-        }
-
-        function prevMathExercise() {
-            if (currentMathIdx > 0) {
-                currentMathIdx--;
-                renderMathExercisesList();
-            }
-        }
-
-        function restartQuiz() {
-            initQuizSession();
-        }
-
-        /* =====================================================================
-           6. MATH PROBLEM SOLVING ENGINE (STRICTLY SEPARATE BY GRADE)
-           ===================================================================== */
-        function selectMathGrade(grade) {
-            selectedMathGrade = grade;
-            const grades = ['ថ្នាក់ទី ៧', 'ថ្នាក់ទី ៨', 'ថ្នាក់ទី ៩', 'ថ្នាក់ទី ១០', 'ថ្នាក់ទី ១១', 'ថ្នាក់ទី ១២'];
-            grades.forEach(g => {
-                const btn = document.getElementById(`grade-btn-${g}`);
-                if (btn) {
-                    btn.className = `btn-xd ${g === grade ? 'btn-xd-cyan text-white' : 'btn-xd-dark text-slate-200'} py-2.5 px-2.5 rounded-xl font-bold text-xs`;
-                }
-            });
-            renderMathExercisesList();
-        }
-
-        function renderMathExercisesList() {
-            const container = document.getElementById('math-exercises-list');
-            // Strictly show ONLY exercises matching the selected grade (no mixing!)
-            const filtered = mathExercises.filter(m => (m.grade || 'ថ្នាក់ទី ៧') === selectedMathGrade);
-
-            document.getElementById('math-total-badge').textContent = `${filtered.length} (${selectedMathGrade})`;
-
-            if (filtered.length === 0) {
-                container.innerHTML = `
-                    <div class="xd-panel rounded-2xl p-8 text-center">
-                        <i class="fa-solid fa-square-root-variable text-4xl text-slate-500 mb-2"></i>
-                        <p class="text-slate-300 text-xs sm:text-sm">មិនទាន់មានលំហាត់សម្រាប់ <strong>${escapeHTML(selectedMathGrade)}</strong> នៅឡើយទេ។</p>
-                    </div>
-                `;
-                return;
-            }
-
-            const letters = ['A', 'B', 'C', 'D'];
-
-            container.innerHTML = filtered.map((m, idx) => {
-                const isSolved = (userProgress.solvedMathIds || []).includes(m.id);
-                const chosenIdx = answeredMathSession[m.id];
-                const hasAnsweredNow = chosenIdx !== undefined;
-                const opts = m.options || [m.answer || '0', '1', '2', '3'];
-                const correctIdx = typeof m.correctIndex === 'number' ? m.correctIndex : 0;
-
-                return `
-                    <div class="xd-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4 border border-white/10">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-3 py-1 rounded-lg bg-indigo-500/25 border border-indigo-400/30 text-indigo-200 font-extrabold text-xs">
-                                    ${escapeHTML(m.grade || selectedMathGrade)}
-                                </span>
-                                <span class="px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 font-bold text-xs">
-                                    លំហាត់ទី ${idx + 1}
-                                </span>
-                                <span class="text-xs sm:text-sm font-bold text-slate-200">${escapeHTML(m.topic)}</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                ${isSolved ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">✅ ដោះស្រាយរួច (+1 ⭐)</span>' : ''}
-                            </div>
-                        </div>
-
-                        <!-- Problem Statement Box (Clean Kantumruy Pro + Cambria Math Typography) -->
-                        <div class="bg-slate-950/80 border border-indigo-500/25 rounded-2xl p-4 sm:p-5">
-                            <p class="text-white font-math text-base sm:text-lg font-semibold leading-loose tracking-wide whitespace-pre-line">${escapeHTML(m.problem)}</p>
-                        </div>
-
-                        <!-- 4 Selectable Answer Boxes (A, B, C, D) -->
-                        <div>
-                            <span class="block text-xs font-semibold text-slate-400 mb-2">
-                                ជ្រើសរើសប្រអប់តម្លៃដែលត្រឹមត្រូវបំផុត៖
-                            </span>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                ${opts.map((optVal, oIdx) => {
-                                    let extraClass = '';
-                                    let statusIcon = '';
-                                    if (hasAnsweredNow) {
-                                        if (oIdx === correctIdx) {
-                                            extraClass = 'option-correct';
-                                            statusIcon = '<i class="fa-solid fa-circle-check text-white"></i>';
-                                        } else if (oIdx === chosenIdx && chosenIdx !== correctIdx) {
-                                            extraClass = 'option-wrong';
-                                            statusIcon = '<i class="fa-solid fa-circle-xmark text-white"></i>';
-                                        }
-                                    }
-                                    return `
-                                        <button type="button" onclick="selectUserMathChoice(${escapeHTML(JSON.stringify(String(m.id)))}, ${oIdx})"
-                                            class="option-xd ${extraClass} w-full text-left p-3.5 rounded-xl flex items-center gap-3 cursor-pointer">
-                                            <span class="w-8 h-8 rounded-lg bg-slate-900/90 border border-white/15 flex items-center justify-center font-display font-extrabold text-xs text-cyan-400 shrink-0">
-                                                ${letters[oIdx]}
-                                            </span>
-                                            <span class="font-math text-sm sm:text-base font-bold text-white flex-grow tracking-wide">${escapeHTML(optVal)}</span>
-                                            <span class="text-base">${statusIcon}</span>
-                                        </button>
-                                    `;
-                                }).join('')}
-                            </div>
-                        </div>
-
-                        <!-- Action Button to View Step-by-Step Solution -->
-                        <div class="flex justify-end pt-1">
-                            <button type="button" onclick="toggleMathSolution(${escapeHTML(JSON.stringify(String(m.id)))})"
-                                class="btn-xd btn-xd-dark px-4 py-2 rounded-xl font-bold text-xs text-cyan-300 flex items-center gap-1.5">
-                                <i class="fa-solid fa-lightbulb"></i>
-                                <span>មើលគន្លឹះ & សម្រាយបញ្ជាក់</span>
-                            </button>
-                        </div>
-
-                        <!-- Hint & Step-by-step Solution Drawer -->
-                        <div id="math-sol-box-${m.id}" class="${hasAnsweredNow ? '' : 'hidden'} bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 space-y-3">
-                            ${m.hint ? `<p class="text-xs sm:text-sm text-amber-300 leading-relaxed"><i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i><strong>គន្លឹះ៖</strong> ${escapeHTML(m.hint)}</p>` : ''}
-                            <div class="text-xs sm:text-sm text-slate-100 font-math whitespace-pre-line leading-loose border-t border-white/10 pt-3">
-                                <strong class="text-cyan-400 block mb-1">សម្រាយបញ្ជាក់លម្អិត៖</strong>
-                                ${escapeHTML(m.solution)}
-                            </div>
-                            <div class="pt-1 text-xs sm:text-sm font-bold text-emerald-400">
-                                ✅ ចម្លើយត្រឹមត្រូវគឺប្រអប់ ${letters[correctIdx]}៖ <span class="font-math bg-emerald-500/15 px-2.5 py-0.5 rounded-lg">${escapeHTML(opts[correctIdx] || '')}</span>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
         }
 
         function selectUserMathChoice(mathId, chosenIdx) {
@@ -2327,9 +2110,7 @@
                         class="xd-panel rounded-2xl sm:rounded-3xl overflow-hidden border border-white/10 hover:border-amber-400/50 transition-all duration-200 cursor-pointer group flex flex-col justify-between">
                         <div>
                             <div class="relative h-48 sm:h-52 w-full bg-slate-900 overflow-hidden">
-                                <img src="${escapeHTML(safeImageURL(c.image))}" alt="${escapeHTML(c.title)}"
-                                    onerror="this.src='https://images.unsplash.com/photo-1600520611035-84157ad4084d?auto=format&fit=crop&w=1000&q=80'"
-                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                <img src="${escapeHTML(safeImageURL(c.image))}" alt="${escapeHTML(c.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/35 to-transparent"></div>
                                 
                                 <div class="absolute top-3 left-3 right-3 flex items-center justify-between">
@@ -2408,9 +2189,7 @@
                         class="btn-xd btn-xd-danger absolute top-3 right-3 z-10 w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-lg">
                         <i class="fa-solid fa-xmark text-base"></i>
                     </button>
-                    <img src="${escapeHTML(safeImageURL(c.image))}" alt="${escapeHTML(c.title)}"
-                        onerror="this.src='https://images.unsplash.com/photo-1600520611035-84157ad4084d?auto=format&fit=crop&w=1000&q=80'"
-                        class="w-full max-h-[60vh] object-contain mx-auto bg-slate-950">
+                    <img src="${escapeHTML(safeImageURL(c.image))}" alt="${escapeHTML(c.title)}" class="w-full max-h-[60vh] object-contain mx-auto bg-slate-950">
                 </div>
 
                 <div class="p-4 sm:p-6 space-y-4">
@@ -2454,7 +2233,7 @@
                         <div class="flex items-center justify-between flex-wrap gap-1">
                             <span class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
                                 <i class="fa-solid fa-star"></i>
-                                <span>សំណួរវាស់ស្ទង់ការអាន (ឆ្លើយត្រូវទទួលបាន +1 ⭐)</span>
+                                <span>សំណួរវាស់ស្ទង់ការអាន (អ្នកអានឆ្លើយត្រូវទទួលបាន +1 ផ្កាយ ⭐)</span>
                             </span>
                             ${isAnswered ? '<span class="text-[11px] font-bold text-emerald-400">✅ បានទទួលផ្កាយរួចហើយ</span>' : ''}
                         </div>
@@ -2656,76 +2435,28 @@
             const q = questions.find(item => item.id === id);
             if (!q) return;
             document.getElementById('edit-question-id').value = q.id;
-            document.getElementById('input-q-difficulty').value = q.difficulty || 'normal';
+            document.getElementById('input-q-difficulty').value = q.difficulty;
             document.getElementById('input-q-text').value = q.question;
             q.options.forEach((opt, i) => document.getElementById(`input-opt-${i}`).value = opt);
             selectCorrectOption(q.correctIndex);
             document.getElementById('form-question-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-amber-400"></i><span>កែប្រែសំណួរ</span>';
             document.getElementById('cancel-edit-btn').classList.remove('hidden');
-            document.getElementById('question-form').scrollIntoView({ behavior: 'smooth' });
         }
 
         function resetQuestionForm() {
-            document.getElementById('question-form').reset();
             document.getElementById('edit-question-id').value = '';
+            document.getElementById('input-q-difficulty').value = 'normal';
+            document.getElementById('input-q-text').value = '';
+            document.getElementById('input-opt-0').value = '';
+            document.getElementById('input-opt-1').value = '';
+            document.getElementById('input-opt-2').value = '';
+            document.getElementById('input-opt-3').value = '';
             selectCorrectOption(0);
             document.getElementById('form-question-title').innerHTML = '<i class="fa-solid fa-circle-plus text-emerald-400"></i><span>បង្កើតសំណួរថ្មី</span>';
             document.getElementById('cancel-edit-btn').classList.add('hidden');
         }
 
-        function deleteQuestion(id) {
-            questions = questions.filter(q => q.id !== id);
-            saveQuestionsToStorage();
-            renderAdminQuestionsList();
-            showToast('បានលុបសំណួរ', 'info');
-        }
-
-        function resetDefaultQuestions() {
-            questions = [...DEFAULT_QUESTIONS];
-            saveQuestionsToStorage();
-            renderAdminQuestionsList();
-            showToast('បានស្តារសំណួរដើមឡើងវិញ!', 'success');
-        }
-
-        function renderAdminQuestionsList() {
-            const listEl = document.getElementById('admin-questions-list');
-            document.getElementById('admin-q-count').textContent = questions.length;
-            const letters = ['A', 'B', 'C', 'D'];
-            listEl.innerHTML = questions.map(q => `
-                <div class="bg-slate-900/75 border border-white/10 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="space-y-1 min-w-0">
-                        <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${q.difficulty === 'hard' ? 'bg-amber-500/20 text-amber-300' : 'bg-indigo-500/20 text-indigo-300'}">
-                                ${q.difficulty === 'hard' ? '🔥 ពិបាកខ្លាំង' : '⚡ ទូទៅ'}
-                            </span>
-                            <span class="text-[11px] text-emerald-400 font-bold">ចម្លើយពិត៖ ${letters[q.correctIndex]} (${escapeHTML(q.options[q.correctIndex])})</span>
-                        </div>
-                        <p class="text-white font-bold text-xs sm:text-sm">${escapeHTML(q.question)}</p>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="sendSingleQuestionManual(${escapeHTML(JSON.stringify(String(q.id)))})" title="ផ្ញើទៅ Telegram" class="btn-xd btn-xd-cyan w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs"><i class="fa-brands fa-telegram"></i></button>
-                        <button type="button" onclick="editQuestion(${escapeHTML(JSON.stringify(String(q.id)))})" class="btn-xd btn-xd-dark w-8 h-8 rounded-lg flex items-center justify-center text-amber-300 text-xs"><i class="fa-solid fa-pen"></i></button>
-                        <button type="button" onclick="deleteQuestion(${escapeHTML(JSON.stringify(String(q.id)))})" class="btn-xd btn-xd-danger w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs"><i class="fa-solid fa-trash"></i></button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        // Math Exercises Admin CRUD (With Grade & 4 Answer Boxes)
-        function selectMathCorrectOption(idx) {
-            document.getElementById('selected-math-correct-idx').value = idx;
-            for (let i = 0; i < 4; i++) {
-                const btn = document.getElementById(`math-correct-btn-${i}`);
-                if (i === idx) {
-                    btn.className = 'btn-xd btn-xd-success px-2.5 py-1 rounded-lg text-[11px] font-bold text-white flex items-center gap-1';
-                    btn.innerHTML = '<i class="fa-solid fa-check-circle"></i><span>ចម្លើយពិត</span>';
-                } else {
-                    btn.className = 'btn-xd btn-xd-dark px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 flex items-center gap-1';
-                    btn.innerHTML = '<i class="fa-regular fa-circle"></i><span>ជ្រើសជាចម្លើយពិត</span>';
-                }
-            }
-        }
-
+        // Math Exercises Admin CRUD
         function handleSaveMathExercise(e) {
             e.preventDefault();
             const editId = document.getElementById('edit-math-id').value;
@@ -2747,12 +2478,10 @@
                 if (idx !== -1) {
                     mathExercises[idx] = { ...mathExercises[idx], grade, topic, problem, options, correctIndex, hint, solution };
                 }
-                showToast('បានកែប្រែលំហាត់គណិតវិទ្យាជោគជ័យ!', 'success');
+                showToast('បានកែប្រែលំហាត់ជោគជ័យ!', 'success');
             } else {
-                mathExercises.unshift({
-                    id: 'math_' + Date.now(),
-                    grade, topic, problem, options, correctIndex, hint, solution
-                });
+                const newM = { id: 'math_' + Date.now(), grade, topic, problem, options, correctIndex, hint, solution };
+                mathExercises.unshift(newM);
                 showToast('បានបន្ថែមលំហាត់គណិតវិទ្យាថ្មីជោគជ័យ!', 'success');
             }
 
@@ -2766,66 +2495,48 @@
             const m = mathExercises.find(item => item.id === id);
             if (!m) return;
             document.getElementById('edit-math-id').value = m.id;
-            document.getElementById('math-grade').value = m.grade || 'ថ្នាក់ទី ៨';
+            document.getElementById('math-grade').value = m.grade;
             document.getElementById('math-topic').value = m.topic;
             document.getElementById('math-problem').value = m.problem;
-            const opts = m.options || ['', '', '', ''];
-            opts.forEach((o, i) => document.getElementById(`math-opt-${i}`).value = o);
-            selectMathCorrectOption(typeof m.correctIndex === 'number' ? m.correctIndex : 0);
-            document.getElementById('math-hint').value = m.hint || '';
+            m.options.forEach((opt, i) => document.getElementById(`math-opt-${i}`).value = opt);
+            document.getElementById('math-hint').value = m.hint;
             document.getElementById('math-solution').value = m.solution;
+            selectMathCorrectOption(m.correctIndex);
+            document.getElementById('math-form-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-amber-400"></i><span>កែប្រែលំហាត់គណិតវិទ្យា</span>';
             document.getElementById('cancel-math-edit-btn').classList.remove('hidden');
-            document.getElementById('math-form').scrollIntoView({ behavior: 'smooth' });
         }
 
         function resetMathForm() {
-            document.getElementById('math-form').reset();
             document.getElementById('edit-math-id').value = '';
+            document.getElementById('math-grade').value = 'ថ្នាក់ទី ៧';
+            document.getElementById('math-topic').value = '';
+            document.getElementById('math-problem').value = '';
+            document.getElementById('math-opt-0').value = '';
+            document.getElementById('math-opt-1').value = '';
+            document.getElementById('math-opt-2').value = '';
+            document.getElementById('math-opt-3').value = '';
+            document.getElementById('math-hint').value = '';
+            document.getElementById('math-solution').value = '';
             selectMathCorrectOption(0);
+            document.getElementById('math-form-title').innerHTML = '<i class="fa-solid fa-square-root-variable text-cyan-400"></i><span>បង្កើតលំហាត់គណិតវិទ្យាដោះស្រាយថ្មី</span>';
             document.getElementById('cancel-math-edit-btn').classList.add('hidden');
         }
 
-        function deleteMathExercise(id) {
-            mathExercises = mathExercises.filter(m => m.id !== id);
-            saveMathToStorage();
-            renderAdminMathList();
-            showToast('បានលុបលំហាត់គណិតវិទ្យា', 'info');
+        // Civilization Content & Quiz Admin CRUD
+        function resetCivForm() {
+            document.getElementById('edit-civ-id').value = '';
+            document.getElementById('civ-title').value = '';
+            document.getElementById('civ-image').value = '';
+            document.getElementById('civ-content').value = '';
+            document.getElementById('civ-q-text').value = '';
+            document.getElementById('civ-opt-0').value = '';
+            document.getElementById('civ-opt-1').value = '';
+            document.getElementById('civ-opt-2').value = '';
+            document.getElementById('civ-correct-idx').value = '0';
+            document.getElementById('civ-form-title').innerHTML = '<i class="fa-solid fa-circle-plus text-emerald-400"></i><span>បន្ថែមអត្ថបទ & រូបភាពអរិយធម៌ខ្មែរ</span>';
+            document.getElementById('cancel-civ-edit-btn').classList.add('hidden');
         }
 
-        function resetDefaultMathExercises() {
-            mathExercises = [...DEFAULT_MATH_EXERCISES];
-            saveMathToStorage();
-            renderAdminMathList();
-            showToast('បានស្តារលំហាត់គណិតវិទ្យាថ្នាក់ទី ៧-១២ ដើមឡើងវិញ!', 'success');
-        }
-
-        function renderAdminMathList() {
-            const listEl = document.getElementById('admin-math-list');
-            document.getElementById('admin-math-count').textContent = mathExercises.length;
-            const letters = ['A', 'B', 'C', 'D'];
-            listEl.innerHTML = mathExercises.map(m => {
-                const opts = m.options || [];
-                const cIdx = typeof m.correctIndex === 'number' ? m.correctIndex : 0;
-                return `
-                    <div class="bg-slate-900/75 border border-white/10 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="space-y-1 min-w-0">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-2 py-0.5 rounded bg-indigo-500/25 text-indigo-200 text-[10px] font-bold">${escapeHTML(m.grade || 'ថ្នាក់ទី ៧')}</span>
-                                <span class="text-xs font-bold text-cyan-300">${escapeHTML(m.topic)}</span>
-                                <span class="text-[11px] text-emerald-400 font-bold">ចម្លើយពិត៖ ${letters[cIdx]} (${escapeHTML(opts[cIdx] || '')})</span>
-                            </div>
-                            <p class="text-white font-math text-xs sm:text-sm truncate">${escapeHTML(m.problem)}</p>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="editMathExercise(${escapeHTML(JSON.stringify(String(m.id)))})" class="btn-xd btn-xd-dark w-8 h-8 rounded-lg flex items-center justify-center text-amber-300 text-xs"><i class="fa-solid fa-pen"></i></button>
-                            <button type="button" onclick="deleteMathExercise(${escapeHTML(JSON.stringify(String(m.id)))})" class="btn-xd btn-xd-danger w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs"><i class="fa-solid fa-trash"></i></button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // Civilization Admin CRUD
         function handleSaveCivilization(e) {
             e.preventDefault();
             const editId = document.getElementById('edit-civ-id').value;
@@ -2838,29 +2549,27 @@
                 document.getElementById('civ-opt-1').value.trim(),
                 document.getElementById('civ-opt-2').value.trim()
             ];
-            const quizCorrectIndex = parseInt(document.getElementById('civ-correct-idx').value, 10);
+            const quizCorrectIndex = parseInt(document.getElementById('civ-correct-idx').value, 10) || 0;
 
             if (editId) {
                 const idx = civilizations.findIndex(c => c.id === editId);
                 if (idx !== -1) {
-                    civilizations[idx] = { ...civilizations[idx], title, image, content, quizQuestion, quizOptions, quizCorrectIndex };
+                    civilizations[idx] = { id: editId, title, image, content, quizQuestion, quizOptions, quizCorrectIndex };
                 }
-                showToast('បានកែប្រែអត្ថបទអរិយធម៌ខ្មែរជោគជ័យ!', 'success');
+                showToast('បានកែប្រែអត្ថបទអរិយធម៌ជោគជ័យ!', 'success');
             } else {
-                civilizations.unshift({
-                    id: 'civ_' + Date.now(),
-                    title, image, content, likes: 1,
-                    quizQuestion, quizOptions, quizCorrectIndex
-                });
-                showToast('បានបន្ថែមអរិយធម៌ខ្មែរថ្មីជោគជ័យ!', 'success');
+                const newCiv = { id: 'civ_' + Date.now(), title, image, content, quizQuestion, quizOptions, quizCorrectIndex };
+                civilizations.unshift(newCiv);
+                showToast('បានបន្ថែមអត្ថបទអរិយធម៌ថ្មីជោគជ័យ!', 'success');
             }
+
             saveCivToStorage();
             playCorrectSound();
             resetCivForm();
             renderAdminCivList();
         }
 
-        function editCivilization(id) {
+        function editCiv(id) {
             const c = civilizations.find(item => item.id === id);
             if (!c) return;
             document.getElementById('edit-civ-id').value = c.id;
@@ -2868,310 +2577,90 @@
             document.getElementById('civ-image').value = c.image;
             document.getElementById('civ-content').value = c.content;
             document.getElementById('civ-q-text').value = c.quizQuestion;
-            c.quizOptions.forEach((o, i) => document.getElementById(`civ-opt-${i}`).value = o);
+            c.quizOptions.forEach((opt, i) => document.getElementById(`civ-opt-${i}`).value = opt);
             document.getElementById('civ-correct-idx').value = c.quizCorrectIndex;
+            document.getElementById('civ-form-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-amber-400"></i><span>កែប្រែអត្ថបទអរិយធម៌</span>';
             document.getElementById('cancel-civ-edit-btn').classList.remove('hidden');
-            document.getElementById('civ-form').scrollIntoView({ behavior: 'smooth' });
         }
 
-        function resetCivForm() {
-            document.getElementById('civ-form').reset();
-            document.getElementById('edit-civ-id').value = '';
-            document.getElementById('cancel-civ-edit-btn').classList.add('hidden');
-        }
-
-        function deleteCivilization(id) {
-            civilizations = civilizations.filter(c => c.id !== id);
-            saveCivToStorage();
-            renderAdminCivList();
-            showToast('បានលុបអត្ថបទអរិយធម៌', 'info');
-        }
-
-        function resetDefaultCivilizations() {
-            civilizations = [...DEFAULT_CIVILIZATION];
-            saveCivToStorage();
-            renderAdminCivList();
-            showToast('បានស្តាររូបភាព និងអត្ថបទអរិយធម៌ខ្មែរដើមឡើងវិញ!', 'success');
-        }
-
-        function renderAdminCivList() {
-            const listEl = document.getElementById('admin-civ-list');
-            document.getElementById('admin-civ-count').textContent = civilizations.length;
-            listEl.innerHTML = civilizations.map(c => `
-                <div class="bg-slate-900/75 border border-white/10 rounded-xl p-3 flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <img src="${escapeHTML(safeImageURL(c.image))}" class="w-12 h-12 rounded-lg object-cover shrink-0" onerror="this.src='https://images.unsplash.com/photo-1600520611035-84157ad4084d?auto=format&fit=crop&w=200&q=80'">
-                        <div class="truncate">
-                            <h4 class="font-bold text-white text-xs sm:text-sm truncate">${escapeHTML(c.title)}</h4>
-                            <p class="text-[11px] text-slate-400 truncate">សំណួរ៖ ${escapeHTML(c.quizQuestion)}</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="editCivilization(${escapeHTML(JSON.stringify(String(c.id)))})" class="btn-xd btn-xd-dark w-8 h-8 rounded-lg flex items-center justify-center text-amber-300 text-xs"><i class="fa-solid fa-pen"></i></button>
-                        <button type="button" onclick="deleteCivilization(${escapeHTML(JSON.stringify(String(c.id)))})" class="btn-xd btn-xd-danger w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs"><i class="fa-solid fa-trash"></i></button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        // Branding & Settings Form
-        function populateAdminForms() {
-            document.getElementById('set-site-name').value = settings.siteName;
-            document.getElementById('set-admin-pin').value = settings.adminPin;
-            document.getElementById('set-hard-cost').value = settings.hardUnlockCost || 3;
-            document.getElementById('set-site-logo').value = settings.siteLogo;
-            document.getElementById('set-hero-title').value = settings.heroTitle;
-            document.getElementById('set-hero-desc').value = settings.heroDesc;
-            document.getElementById('set-benefits-text').value = (settings.benefitsList || []).join('\n');
-            document.getElementById('set-creator-name').value = settings.creatorName;
-            document.getElementById('set-creator-email').value = settings.creatorEmail || 'hello@natonovex.com';
-            document.getElementById('set-creator-avatar').value = settings.creatorAvatar;
-            document.getElementById('set-tg-label').value = settings.tgLabel;
-            document.getElementById('set-tg-url').value = settings.tgUrl;
-            document.getElementById('set-fb-label').value = settings.fbLabel;
-            document.getElementById('set-fb-url').value = settings.fbUrl;
-
-            document.getElementById('tg-bot-token').value = telegramConfig.botToken;
-            document.getElementById('tg-chat-id').value = telegramConfig.chatId;
-            document.getElementById('tg-auto-send').checked = telegramConfig.autoSend;
-            document.getElementById('tg-send-mode').value = telegramConfig.sendMode || 'poll';
-        }
-
-        function handleSaveSettings(e) {
-            e.preventDefault();
-            settings.siteName = document.getElementById('set-site-name').value.trim() || 'Nato Novex';
-            settings.adminPin = document.getElementById('set-admin-pin').value.trim() || '1234';
-            settings.hardUnlockCost = parseInt(document.getElementById('set-hard-cost').value, 10) || 3;
-            settings.siteLogo = document.getElementById('set-site-logo').value.trim();
-            settings.heroTitle = document.getElementById('set-hero-title').value.trim();
-            settings.heroDesc = document.getElementById('set-hero-desc').value.trim();
-            settings.benefitsList = document.getElementById('set-benefits-text').value.split('\n').map(l => l.trim()).filter(Boolean);
-            settings.creatorName = document.getElementById('set-creator-name').value.trim() || 'Nato Novex';
-            settings.creatorEmail = document.getElementById('set-creator-email').value.trim() || 'hello@natonovex.com';
-            settings.creatorAvatar = document.getElementById('set-creator-avatar').value.trim();
-            settings.tgLabel = document.getElementById('set-tg-label').value.trim() || 'Telegram';
-            settings.tgUrl = document.getElementById('set-tg-url').value.trim() || 'https://telegram.org';
-            settings.fbLabel = document.getElementById('set-fb-label').value.trim() || 'Facebook';
-            settings.fbUrl = document.getElementById('set-fb-url').value.trim() || 'https://facebook.com';
-
-            saveSettingsToStorage();
-            applyBrandingToUI();
-            playCorrectSound();
-            showToast('បានរក្សាទុកការផ្លាស់ប្តូរទាំងអស់ជោគជ័យ!', 'success');
-        }
-
-        function handleImageUpload(event, targetInputId, maxDim = 256) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    let w = img.width, h = img.height;
-                    if (w > h) { if (w > maxDim) { h *= maxDim / w; w = maxDim; } }
-                    else { if (h > maxDim) { w *= maxDim / h; h = maxDim; } }
-                    canvas.width = w;
-                    canvas.height = h;
-                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                    document.getElementById(targetInputId).value = canvas.toDataURL('image/jpeg', 0.82);
-                    showToast('បានផ្ទុករូបភាពរួចរាល់! សូមចុចរក្សាទុក', 'info');
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        // Telegram Bot Functions
-        function handleSaveTelegramConfig(e) {
-            e.preventDefault();
-            telegramConfig.botToken = document.getElementById('tg-bot-token').value.trim();
-            telegramConfig.chatId = document.getElementById('tg-chat-id').value.trim();
-            telegramConfig.autoSend = document.getElementById('tg-auto-send').checked;
-            telegramConfig.sendMode = document.getElementById('tg-send-mode').value;
-            saveTelegramToStorage();
-            applyBrandingToUI();
-            playCorrectSound();
-            showToast('បានរក្សាទុកការកំណត់ Telegram Bot ជោគជ័យ!', 'success');
-        }
-
-        async function sendQuestionToTelegram(qObj) {
-            const token = telegramConfig.botToken;
-            const chatId = telegramConfig.chatId;
-            if (!token || !chatId) return false;
-            try {
-                if (telegramConfig.sendMode === 'poll') {
-                    const res = await fetch(`https://api.telegram.org/bot${token}/sendPoll`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            chat_id: chatId,
-                            question: `🧠 [${settings.siteName}] ${qObj.question}`.slice(0, 300),
-                            options: qObj.options.map(o => o.slice(0, 100)),
-                            type: 'quiz',
-                            correct_option_id: qObj.correctIndex,
-                            is_anonymous: true
-                        })
-                    });
-                    const data = await res.json();
-                    if (data.ok) { showToast('🚀 Bot បានបាញ់សំណួរចូល Channel ជោគជ័យ!', 'success'); return true; }
-                    throw new Error(data.description);
-                } else {
-                    const letters = ['A', 'B', 'C', 'D'];
-                    const textMsg = `🔥 <b>សំណួរថ្មីពី ${escapeHTML(settings.siteName)}</b>\n\n❓ <b>${escapeHTML(qObj.question)}</b>\n\n` +
-                        qObj.options.map((opt, i) => `▫️ <b>${letters[i]}.</b> ${escapeHTML(opt)}`).join('\n');
-                    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ chat_id: chatId, text: textMsg, parse_mode: 'HTML' })
-                    });
-                    const data = await res.json();
-                    if (data.ok) { showToast('🚀 Bot បានផ្ញើសំណួរចូល Channel ជោគជ័យ!', 'success'); return true; }
-                    throw new Error(data.description);
-                }
-            } catch (err) {
-                showToast(`បរាជ័យ៖ ${err.message}`, 'error');
-                return false;
-            }
-        }
-
-        async function sendSingleQuestionManual(qId) {
-            const q = questions.find(item => item.id === qId);
-            if (q) await sendQuestionToTelegram(q);
-        }
-
+        /* =====================================================================
+           9. TELEGRAM BOT INTEGRATION TESTING & SAVING
+           ===================================================================== */
         async function testTelegramBot() {
             const token = document.getElementById('tg-bot-token').value.trim();
             const chatId = document.getElementById('tg-chat-id').value.trim();
+            const testMsg = 'សួស្តី! នេះគឺជាការសាកល្បងផ្ញើសារពី Telegram Bot។';
+
             if (!token || !chatId) {
-                showToast('សូមបញ្ចូល Bot Token និង Channel ID ជាមុនសិន!', 'error');
-                return;
+                return showToast('សូមបញ្ចូល Telegram Bot Token និង Channel Username ឬ Chat ID មុន!', 'error');
             }
-            const btn = document.getElementById('test-tg-btn');
-            btn.disabled = true;
+
             try {
                 const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        chat_id: chatId,
-                        text: `✅ <b>ការតភ្ជាប់ជោគជ័យ!</b> ប្រព័ន្ធ <b>${escapeHTML(settings.siteName)}</b> បានភ្ជាប់ជាមួយ Channel រួចរាល់។`,
-                        parse_mode: 'HTML'
-                    })
+                    body: JSON.stringify({ chat_id: chatId, text: testMsg })
                 });
                 const data = await res.json();
-                if (data.ok) { playCorrectSound(); showToast('ជោគជ័យ! សូមពិនិត្យមើលក្នុង Channel របស់អ្នក។', 'success'); }
-                else throw new Error(data.description);
-            } catch (err) {
-                playWrongSound();
-                showToast(`តភ្ជាប់បរាជ័យ៖ ${err.message}`, 'error');
-            } finally {
-                btn.disabled = false;
+                if (data.ok) {
+                    showToast('🚀 សារតេស្តបានផ្ញើទៅ Telegram Channel ជោគជ័យ!', 'success');
+                } else {
+                    showToast(`⚠️ កំហុសកើតឡើង៖ ${data.description}`, 'error');
+                }
+            } catch (e) {
+                showToast('❌ មិនអាចភ្ជាប់ទៅ Telegram API បានទេ!', 'error');
             }
+        }
+
+        function handleSaveTelegramConfig(e) {
+            e.preventDefault();
+            const token = document.getElementById('tg-bot-token').value.trim();
+            const chatId = document.getElementById('tg-chat-id').value.trim();
+            const autoSend = document.getElementById('tg-auto-send').checked;
+            const sendMode = document.getElementById('tg-send-mode').value;
+
+            telegramConfig = { botToken: token, chatId, autoSend, sendMode };
+            saveTelegramToStorage();
+            showToast('បានរក្សាទុកការកំណត់ Telegram Bot ជោគជ័យ!', 'success');
         }
 
         /* =====================================================================
-           9. UTILITIES & INITIALIZATION
+           10. TOAST NOTIFICATIONS & UI FEEDBACK
            ===================================================================== */
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const styles = {
-                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
-                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
-                info: 'bg-slate-900/95 border-cyan-500/50 text-cyan-200'
-            };
-            toast.className = `pointer-events-auto xd-panel border ${styles[type] || styles.info} px-3.5 py-2.5 rounded-xl shadow-2xl text-xs font-semibold transition-all duration-300 opacity-0`;
-            toast.textContent = message;
-            container.appendChild(toast);
-            requestAnimationFrame(() => toast.classList.remove('opacity-0'));
+            const toastId = 'toast-' + Date.now();
+            const toastEl = document.createElement('div');
+            toastEl.id = toastId;
+            toastEl.className = `pointer-events-auto w-full max-w-xs rounded-lg p-4 mb-4 text-sm shadow-lg transition-all duration-300 ease-in-out`;
+            toastEl.classList.add(type === 'success' ? 'bg-emerald-500/90 text-white' : type === 'error' ? 'bg-rose-500/90 text-white' : 'bg-slate-800 text-slate-300');
+
+            const messageEl = document.createElement('div');
+            messageEl.className = 'flex items-center gap-2';
+            messageEl.innerHTML = `<i class="fa-solid fa-${type === 'success' ? 'check' : type === 'error' ? 'xmark' : 'info-circle'}"></i><span>${message}</span>`;
+            toastEl.appendChild(messageEl);
+
+            container.appendChild(toastEl);
             setTimeout(() => {
-                toast.classList.add('opacity-0');
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
+                toastEl.classList.remove('opacity-100');
+                toastEl.classList.add('opacity-0');
+                setTimeout(() => {
+                    container.removeChild(toastEl);
+                }, 300);
+            }, 3000);
         }
 
-        function escapeHTML(str) {
-            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
-        }
-
-        function safeImageURL(value) {
-            const url = String(value || '').trim();
-            if (/^data:image\/(?:png|jpeg|gif|webp);base64,[a-z0-9+/]+=*$/i.test(url)) return url;
-            try {
-                const parsed = new URL(url, location.href);
-                return parsed.protocol === 'https:' ? parsed.href : '';
-            } catch (e) {
-                return '';
-            }
-        }
-
-        function safeLinkURL(value, fallback) {
-            try {
-                const parsed = new URL(String(value || ''), location.href);
-                return parsed.protocol === 'https:' ? parsed.href : fallback;
-            } catch (e) {
-                return fallback;
-            }
-        }
-
-        function applyBrandingToUI() {
-            document.title = `${settings.siteName} - ប្រព័ន្ធសំណួរ គណិតវិទ្យា និងអរិយធម៌ខ្មែរ`;
-            document.getElementById('header-site-name').textContent = settings.siteName;
-            document.querySelectorAll('.home-site-name, .footer-site-name').forEach(el => {
-                el.textContent = settings.siteName;
-            });
-
-            const logoURL = safeImageURL(settings.siteLogo);
-            const logoHTML = logoURL
-                ? `<img src="${escapeHTML(logoURL)}" alt="Logo" class="w-full h-full object-cover" onerror="this.style.display='none'">`
-                : `<svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>`;
-            document.getElementById('header-logo-inner').innerHTML = logoHTML;
-            document.getElementById('footer-logo-inner').innerHTML = logoHTML;
-
-            document.getElementById('home-hero-title').textContent = settings.heroTitle;
-            document.getElementById('home-hero-desc').textContent = settings.heroDesc;
-            document.getElementById('footer-about-desc').textContent = settings.heroDesc;
-
-            const benefitsGrid = document.getElementById('home-benefits-grid');
-            benefitsGrid.innerHTML = (settings.benefitsList || []).map(item => `
-                <div class="bg-slate-900/70 border border-white/10 rounded-2xl p-4 flex items-start gap-3">
-                    <div class="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0 mt-0.5">
-                        <i class="fa-solid fa-check text-xs"></i>
-                    </div>
-                    <p class="text-slate-200 text-xs sm:text-sm leading-relaxed">${escapeHTML(item)}</p>
-                </div>
-            `).join('');
-
-            document.getElementById('footer-creator-name').textContent = settings.creatorName;
-            document.getElementById('footer-email-display').textContent = settings.creatorEmail || 'hello@natonovex.com';
-            const avatarEl = document.getElementById('footer-creator-avatar');
-            avatarEl.src = safeImageURL(settings.creatorAvatar) || `https://ui-avatars.com/api/?name=${encodeURIComponent(settings.creatorName)}&background=0f172a&color=38bdf8&bold=true&size=128`;
-
-            const tgLink = document.getElementById('footer-tg-link');
-            tgLink.href = safeLinkURL(settings.tgUrl, 'https://telegram.org');
-            document.getElementById('footer-tg-label').textContent = settings.tgLabel || 'Telegram';
-            document.getElementById('footer-contact-tg').href = safeLinkURL(settings.tgUrl, 'https://telegram.org');
-
-            const fbLink = document.getElementById('footer-fb-link');
-            fbLink.href = safeLinkURL(settings.fbUrl, 'https://facebook.com');
-            document.getElementById('footer-fb-label').textContent = settings.fbLabel || 'Facebook';
-
-            const hintEl = document.getElementById('tg-auto-status-hint');
-            if (hintEl) {
-                hintEl.innerHTML = (telegramConfig.botToken && telegramConfig.chatId && telegramConfig.autoSend)
-                    ? '<span class="text-emerald-400 font-semibold"><i class="fa-brands fa-telegram mr-1"></i>Bot នឹងផ្ញើសំណួរចូល Channel ស្វ័យប្រវត្តិ</span>'
-                    : '<span class="text-slate-400"><i class="fa-brands fa-telegram mr-1"></i>មិនទាន់ភ្ជាប់ Telegram Bot ស្វ័យប្រវត្តិទេ</span>';
-            }
-
-            updateStarDisplays();
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
+        /* =====================================================================
+           11. INITIALIZATION & FIRST TIME SETUP
+           ===================================================================== */
+        function initApp() {
             loadAppState();
-            applyBrandingToUI();
+            updateStarDisplays();
             switchView('home');
-        });
+            renderMathToolbars();
+        }
+
+        initApp();
     </script>
 </body>
 </html>
