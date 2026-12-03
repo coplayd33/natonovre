@@ -182,7 +182,7 @@
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed top-4 right-3 left-3 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
 
-    <!-- SECRET ADMIN PIN MODAL (Only triggered by 5x tap on Logo or Ctrl+Shift+A) -->
+    <!-- SECRET ADMIN PIN MODAL (Only triggered by 10 taps on the site name) -->
     <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
         <div class="xd-panel rounded-2xl p-5 sm:p-7 max-w-sm w-full border border-indigo-500/30">
             <div class="text-center mb-5">
@@ -211,8 +211,8 @@
     <header class="sticky top-0 z-40 xd-panel border-b border-white/10">
         <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
             
-            <!-- Brand Logo & Name (SECRET TRIGGER: Tap 5 times rapidly to open Admin PIN) -->
-            <div id="secret-brand-trigger" onclick="handleSecretBrandTap()" class="flex items-center gap-2.5 cursor-pointer select-none min-w-0">
+            <!-- Brand Logo & Name (SECRET TRIGGER: Tap 10 times on the name to open Admin PIN) -->
+            <div id="secret-brand-trigger" class="flex items-center gap-2.5 cursor-pointer select-none min-w-0">
                 <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-400 p-0.5 shadow-md shrink-0">
                     <div class="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center overflow-hidden" id="header-logo-inner">
                         <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -221,7 +221,7 @@
                     </div>
                 </div>
                 <div class="truncate">
-                    <h1 id="header-site-name" class="font-display font-extrabold text-base sm:text-xl tracking-tight bg-gradient-to-r from-white via-indigo-200 to-cyan-300 bg-clip-text text-transparent truncate">
+                    <h1 id="header-site-name" onclick="handleSecretBrandTap()" class="font-display font-extrabold text-base sm:text-xl tracking-tight bg-gradient-to-r from-white via-indigo-200 to-cyan-300 bg-clip-text text-transparent truncate cursor-pointer">
                         Nato Novex
                     </h1>
                     <p class="text-[10px] sm:text-xs text-slate-400 truncate">សំណួរ គណិតវិទ្យា & អរិយធម៌ខ្មែរ</p>
@@ -1057,16 +1057,6 @@
                                 <label class="block text-[11px] text-slate-400 mb-1">អ៊ីមែលទំនាក់ទំនង (Email)</label>
                                 <input type="email" id="set-creator-email" placeholder="hello@natonovex.com" class="input-xd w-full px-3 py-2 rounded-xl text-white text-xs">
                             </div>
-                            <div class="sm:col-span-2">
-                                <label class="block text-[11px] text-slate-400 mb-1">រូបភាពពិតអ្នកបង្កើត</label>
-                                <div class="flex gap-2">
-                                    <input type="text" id="set-creator-avatar" class="input-xd flex-grow px-3 py-2 rounded-xl text-white text-xs">
-                                    <label class="btn-xd btn-xd-dark px-3 py-2 rounded-xl text-xs text-cyan-300 cursor-pointer shrink-0">
-                                        <i class="fa-solid fa-camera"></i>
-                                        <input type="file" accept="image/*" onchange="handleImageUpload(event, 'set-creator-avatar', 200)" class="hidden">
-                                    </label>
-                                </div>
-                            </div>
                             <div>
                                 <label class="block text-[11px] text-sky-400 mb-1">ឈ្មោះប៊ូតុង Telegram</label>
                                 <input type="text" id="set-tg-label" required class="input-xd w-full px-3 py-2 rounded-xl text-white text-xs">
@@ -1174,20 +1164,6 @@
                         វេទិកាសិក្សា និងកម្សាន្តបែបទំនើប សម្រាប់ឆ្លើយសំណួរចំណេះដឹងទូទៅ ដោះស្រាយលំហាត់គណិតវិទ្យា និងស្វែងយល់ពីអរិយធម៌ខ្មែរដ៏រុងរឿង ភ្ជាប់ផ្ទាល់ជាមួយ Telegram។
                     </p>
 
-                    <!-- Creator Mini Profile Card -->
-                    <div class="pt-2 flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl p-0.5 bg-gradient-to-tr from-cyan-400 via-indigo-500 to-purple-500 shrink-0">
-                            <img id="footer-creator-avatar" 
-                                src="https://ui-avatars.com/api/?name=Nato+Novex&background=0f172a&color=38bdf8&bold=true&size=128" 
-                                onerror="this.src='https://ui-avatars.com/api/?name=Nato+Novex&background=0f172a&color=38bdf8&bold=true&size=128'"
-                                alt="Creator Avatar" 
-                                class="w-full h-full object-cover rounded-[10px] bg-slate-900">
-                        </div>
-                        <div>
-                            <span class="text-[10px] uppercase tracking-wider text-cyan-400 font-bold block">បង្កើត និងគ្រប់គ្រងដោយ</span>
-                            <h4 id="footer-creator-name" class="text-xs sm:text-sm font-extrabold text-white">Nato Novex</h4>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- Column 1: កម្មវិធី (Programs) -->
@@ -1353,7 +1329,7 @@
         }
 
         /* =====================================================================
-           2. SECRET ADMIN ACCESS (5x TAP ON LOGO OR CTRL+SHIFT+A)
+           2. SECRET ADMIN ACCESS (10x TAP ON SITE NAME)
            ===================================================================== */
         let secretTapCount = 0;
         let secretTapTimer = null;
@@ -1365,20 +1341,13 @@
                 secretTapCount = 0;
             }, 1500);
 
-            if (secretTapCount >= 5) {
+            if (secretTapCount >= 10) {
                 secretTapCount = 0;
                 requestAdminAccess();
             } else if (secretTapCount === 1) {
                 switchView('home');
             }
         }
-
-        document.addEventListener('keydown', (e) => {
-            if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
-                e.preventDefault();
-                requestAdminAccess();
-            }
-        });
 
         /* =====================================================================
            3. STATE MANAGEMENT & STORAGE
@@ -1618,7 +1587,6 @@
             ],
             creatorName: 'Nato Novex',
             creatorEmail: 'hello@natonovex.com',
-            creatorAvatar: 'https://ui-avatars.com/api/?name=Nato+Novex&background=1e1b4b&color=38bdf8&bold=true&size=200',
             tgLabel: 'Telegram',
             tgUrl: 'https://t.me/telegram',
             fbLabel: 'Facebook',
@@ -2925,7 +2893,6 @@
             document.getElementById('set-benefits-text').value = (settings.benefitsList || []).join('\n');
             document.getElementById('set-creator-name').value = settings.creatorName;
             document.getElementById('set-creator-email').value = settings.creatorEmail || 'hello@natonovex.com';
-            document.getElementById('set-creator-avatar').value = settings.creatorAvatar;
             document.getElementById('set-tg-label').value = settings.tgLabel;
             document.getElementById('set-tg-url').value = settings.tgUrl;
             document.getElementById('set-fb-label').value = settings.fbLabel;
@@ -2948,7 +2915,6 @@
             settings.benefitsList = document.getElementById('set-benefits-text').value.split('\n').map(l => l.trim()).filter(Boolean);
             settings.creatorName = document.getElementById('set-creator-name').value.trim() || 'Nato Novex';
             settings.creatorEmail = document.getElementById('set-creator-email').value.trim() || 'hello@natonovex.com';
-            settings.creatorAvatar = document.getElementById('set-creator-avatar').value.trim();
             settings.tgLabel = document.getElementById('set-tg-label').value.trim() || 'Telegram';
             settings.tgUrl = document.getElementById('set-tg-url').value.trim() || 'https://telegram.org';
             settings.fbLabel = document.getElementById('set-fb-label').value.trim() || 'Facebook';
@@ -3143,10 +3109,7 @@
                 </div>
             `).join('');
 
-            document.getElementById('footer-creator-name').textContent = settings.creatorName;
             document.getElementById('footer-email-display').textContent = settings.creatorEmail || 'hello@natonovex.com';
-            const avatarEl = document.getElementById('footer-creator-avatar');
-            avatarEl.src = safeImageURL(settings.creatorAvatar) || `https://ui-avatars.com/api/?name=${encodeURIComponent(settings.creatorName)}&background=0f172a&color=38bdf8&bold=true&size=128`;
 
             const tgLink = document.getElementById('footer-tg-link');
             tgLink.href = safeLinkURL(settings.tgUrl, 'https://telegram.org');
