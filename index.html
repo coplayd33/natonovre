@@ -346,6 +346,23 @@
             border-top: 0;
             box-shadow: 0 8px 18px rgba(37, 99, 235, 0.12);
         }
+
+        /* Static reference benefit cards */
+        #home-benefits-grid.reference-benefit-grid,
+        #home-benefits-grid {
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 14px;
+        }
+        @media (min-width: 640px) { #home-benefits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (min-width: 900px) { #home-benefits-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        .reference-benefit-card { min-height:118px; background:#fff; border:1px solid #edf1f7; border-radius:18px; box-shadow:0 10px 22px rgba(15,23,42,.075); padding:22px; display:flex; flex-direction:column; }
+        .reference-benefit-icon { height:48px; display:flex; align-items:center; gap:12px; }
+        .reference-benefit-number,.reference-benefit-icon>i { width:48px; height:48px; border-radius:12px; background:#edf4ff; display:flex; align-items:center; justify-content:center; color:#2563eb; }
+        .reference-benefit-number { font-weight:800; font-size:1rem; }
+        .reference-benefit-icon>i { font-size:1.15rem; }
+        .reference-benefit-copy { margin-top:14px; }
+        .reference-benefit-copy h4 { color:#111827; font-size:1rem; font-weight:800; margin-bottom:6px; }
+        .reference-benefit-copy p { color:#475569; font-size:.875rem; line-height:1.7; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-indigo-500 selection:text-white text-sm sm:text-base">
@@ -496,9 +513,38 @@
                     </div>
                 </div>
 
-                <!-- Dynamic Benefits Cards Grid -->
+                <!-- Static Numbered Benefits Cards Grid -->
                 <div id="home-benefits-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
-                    <!-- Rendered dynamically from settings.benefits -->
+                    <article class="reference-benefit-card">
+                        <div class="reference-benefit-icon">
+                            <span class="reference-benefit-number">1</span>
+                            <i class="fa-solid fa-award" aria-hidden="true"></i>
+                        </div>
+                        <div class="reference-benefit-copy">
+                            <h4>សិក្សាឆ្លាតវៃ</h4>
+                            <p>ពង្រឹងសមត្ថភាពគិតតាមរយៈការធ្វើលំហាត់ និងសំណួរចំណេះដឹងទូទៅ។</p>
+                        </div>
+                    </article>
+                    <article class="reference-benefit-card">
+                        <div class="reference-benefit-icon">
+                            <span class="reference-benefit-number">2</span>
+                            <i class="fa-brands fa-telegram" aria-hidden="true"></i>
+                        </div>
+                        <div class="reference-benefit-copy">
+                            <h4>ភ្ជាប់ Telegram</h4>
+                            <p>ទទួលសំណួរថ្មី និងព័ត៌មានពីវេទិកាតាមរយៈ Telegram Channel។</p>
+                        </div>
+                    </article>
+                    <article class="reference-benefit-card">
+                        <div class="reference-benefit-icon">
+                            <span class="reference-benefit-number">3</span>
+                            <i class="fa-solid fa-landmark" aria-hidden="true"></i>
+                        </div>
+                        <div class="reference-benefit-copy">
+                            <h4>សិក្សាអរិយធម៌ខ្មែរ</h4>
+                            <p>រៀនអំពីប្រាសាទ ប្រវត្តិសាស្ត្រ និងមរតកវប្បធម៌ខ្មែរដ៏រុងរឿង។</p>
+                        </div>
+                    </article>
                 </div>
             </div>
         </section>
@@ -1202,7 +1248,7 @@
 
                     <!-- Home Hero & Benefits Editor -->
                     <div class="bg-slate-900/60 p-4 rounded-xl border border-white/10 space-y-3">
-                        <h4 class="text-xs font-bold text-emerald-400">កែប្រែអត្ថបទទំព័រដើម & អត្ថប្រយោជន៍ Bongo Quiz</h4>
+                        <h4 class="text-xs font-extrabold text-emerald-400">កែប្រែអត្ថបទទំព័រដើម & អត្ថប្រយោជន៍ Bongo Quiz</h4>
                         <div>
                             <label class="block text-[11px] text-slate-400 mb-1">ចំណងជើងធំទំព័រដើម</label>
                             <input type="text" id="set-hero-title" required class="input-xd w-full px-3 py-2 rounded-xl text-white text-xs">
@@ -1699,26 +1745,22 @@
             {
                 id: 'math_g12_1',
                 grade: 'ថ្នាក់ទី ១២',
-                topic: 'លីមីត និងដេរីវេនៃអនុគមន៍',
+                topic: 'សមីការដឺក្រេទី ២ និងដេរីវេនៃអនុគមន៍',
                 problem: 'គណនាដេរីវេនៃអនុគមន៍ f(x) = x³ - 4x² + 5x - 7 ត្រង់ x = 2 ៖',
                 options: ['f\'(2) = 5', 'f\'(2) = 1', 'f\'(2) = -1', 'f\'(2) = 3'],
                 correctIndex: 1,
                 hint: 'រក f\'(x) = 3x² - 8x + 5 រួចជំនួស x = 2 ចូល។',
-                solution: 'ជំហានទី ១៖ គណនា f\'(x) = 3x² - 8x + 5\nជំហានទី ២៖ ជំនួស x = 2 ចូល f\'(2) = 3(2)² - 8(2) + 5 = 12 - 16 + 5 = 1'
-            }
-        ];
-
-        // High-Resolution Real Khmer Temple & Civilization Photographs (NO cartoons!)
-        const DEFAULT_CIVILIZATION = [
+                solution: 'ជំហានទី ១៖ គណនា f\'(x) = 3x² - 8x + 5\nជំហានទី ២៖ ជំនួស x = 2 ចូល f\'(2) = 3(2)² - 8(2) + 5\nជំហានទី ៣៖ f\'(2) = 12 - 16 + 5 = 1'
+            },
             {
                 id: 'civ_1',
-                title: 'ប្រាសាទអង្គរវត្ត - មហាស្ថាបត្យកម្មអច្ឆរិយៈនៃអរិយធម៌ខ្មែរ',
-                image: 'https://images.unsplash.com/photo-1600520611035-84157ad4084d?auto=format&fit=crop&w=1000&q=85',
-                content: 'ប្រាសាទអង្គរវត្ត ត្រូវបានកសាងឡើងនៅដើមសតវត្សរ៍ទី ១២ ដោយព្រះបាទសូរ្យវរ្ម័នទី ២ ដើម្បីឧទ្ទិសថ្វាយចំពោះព្រះវិស្ណុក្នុងព្រហ្មញ្ញសាសនា។ អង្គរវត្តគឺជាសំណង់សាសនាដែលមានទំហំធំជាងគេបំផុតនៅលើពិភពលោក និងជានិមិត្តរូបដ៏ឧត្តុង្គឧត្តមនៃអរិយធម៌ខ្មែរដែលស្ថិតនៅលើទង់ជាតិកម្ពុជា។',
-                likes: 142,
-                quizQuestion: 'តើប្រាសាទអង្គរវត្តត្រូវបានកសាងឡើងដើម្បីឧទ្ទិសថ្វាយចំពោះអាទិទេពអង្គណា?',
-                quizOptions: ['ព្រះវិស្ណុ', 'ព្រះឥសូរ', 'ព្រះព្រហ្ម'],
-                quizCorrectIndex: 0
+                title: 'ប្រាសាទអង្គរវត្ត និងសំណង់អង្គរ',
+                image: 'https://images.unsplash.com/photo-1599283787923-51b965a58b05?auto=format&fit=crop&w=1000&q=85',
+                content: 'ប្រាសាទអង្គរវត្តស្ថិតនៅក្នុងក្រុងអង្គរ ត្រូវបានកសាងឡើងក្នុងសតវត្សទី ១២ ដោយព្រះបាទជ័យវរ្ម័នទី ៧។ ប្រាសាទនេះមានសំណង់ដ៏អស្ចារ្យ និងសិល្បៈខ្ពស់ ដែលតំណាងឱ្យវប្បធម៌ខ្មែរដែលរីកចម្រើននៅពេលនោះ។',
+                likes: 120,
+                quizQuestion: 'តើប្រាសាទអង្គរវត្តស្ថិតនៅក្រុងអ្វី?',
+                quizOptions: ['ក្រុងសៀមរាប', 'ក្រុងភ្នំពេញ', 'ក្រុងអង្គរ', 'ក្រុងកំពង់ចាម'],
+                quizCorrectIndex: 2
             },
             {
                 id: 'civ_2',
@@ -2128,7 +2170,7 @@
             if (filtered.length === 0) {
                 container.innerHTML = `
                     <div class="xd-panel rounded-2xl p-8 text-center">
-                        <i class="fa-solid fa-square-root-variable text-4xl text-slate-500 mb-2"></i>
+                        <i class="fa-solid fa-square-root-variable text-3xl text-slate-500 mb-2"></i>
                         <p class="text-slate-300 text-xs sm:text-sm">មិនទាន់មានលំហាត់សម្រាប់ <strong>${escapeHTML(selectedMathGrade)}</strong> នៅឡើយទេ។</p>
                     </div>
                 `;
@@ -2453,7 +2495,7 @@
                         <div class="flex items-center justify-between flex-wrap gap-1">
                             <span class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
                                 <i class="fa-solid fa-star"></i>
-                                <span>សំណួរវាស់ស្ទង់ការអាន (ឆ្លើយត្រូវទទួលបាន +1 ⭐)</span>
+                                <span>សំណួរវាស់ស្ទង់ការអាន (ឆ្លើយត្រូវទទួលបាន +1 ផ្កាយ ⭐)</span>
                             </span>
                             ${isAnswered ? '<span class="text-[11px] font-bold text-emerald-400">✅ បានទទួលផ្កាយរួចហើយ</span>' : ''}
                         </div>
