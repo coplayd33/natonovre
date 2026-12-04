@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Nato Novex | Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./config.js"></script>
+    <style>
+        :root { font-family: "Kantumruy Pro", Poppins, sans-serif; color: #172033; background: #f3f6fb; }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; background: #f3f6fb; }
+        header { height: 64px; display:flex; align-items:center; justify-content:space-between; padding: 0 max(20px, calc((100vw - 1120px)/2)); background:#fff; border-bottom:1px solid #e6ebf2; }
+        .brand { display:flex; gap:11px; align-items:center; font-weight:700; color:#111827; }
+        .brand i { color:#2563eb; font-size:20px; }
+        main { width:min(1120px, calc(100% - 32px)); margin:32px auto; }
+        .panel { background:#fff; border:1px solid #e6ebf2; border-radius:14px; box-shadow:0 12px 30px rgba(15,23,42,.06); }
+        .login { width:min(440px, 100%); margin:8vh auto; padding:28px; }
+        h1,h2,h3,p { margin-top:0; }
+        h1 { font-size:23px; margin-bottom:8px; }
+        h2 { font-size:19px; margin-bottom:6px; }
+        .muted { color:#5b6678; line-height:1.7; }
+        label { display:block; font-size:13px; font-weight:600; margin:15px 0 6px; color:#344054; }
+        input,select,textarea { width:100%; padding:11px 12px; border:1px solid #ccd5e2; border-radius:8px; background:#fff; color:#172033; font:inherit; }
+        input:focus,select:focus,textarea:focus { outline:3px solid rgba(37,99,235,.16); border-color:#2563eb; }
+        textarea { min-height:260px; resize:vertical; font:13px/1.6 ui-monospace,Consolas,monospace; }
+        button { border:0; border-radius:8px; padding:10px 14px; font:600 14px "Kantumruy Pro",sans-serif; cursor:pointer; }
+        button:disabled { opacity:.55; cursor:not-allowed; }
+        .primary { color:white; background:#2458d8; }
+        .quiet { color:#26364d; background:#edf2f8; }
+        .danger { color:#a51d2d; background:#fff0f1; }
+        .full { width:100%; margin-top:18px; }
+        .toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+        .toolbar select { width:auto; min-width:190px; }
+        .toolbar .spacer { flex:1; }
+        .grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr); gap:18px; margin-top:18px; }
+        .section { padding:22px; }
+        .list { display:flex; flex-direction:column; gap:9px; margin-top:16px; max-height:65vh; overflow:auto; }
+        .item { border:1px solid #e6ebf2; border-radius:9px; padding:12px; display:flex; align-items:flex-start; gap:10px; }
+        .item-main { min-width:0; flex:1; }
+        .item-title { font-weight:700; overflow-wrap:anywhere; }
+        .item-meta { color:#5b6678; font-size:12px; margin-top:4px; }
+        .item button { padding:7px 9px; }
+        .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#eef4ff; color:#1e4eb8; font-size:12px; }
+        .notice { margin-top:12px; padding:10px 12px; border-radius:8px; background:#eff6ff; color:#1849a9; font-size:13px; line-height:1.6; }
+        .error { background:#fff0f1; color:#a51d2d; }
+        .success { background:#ecfdf3; color:#087443; }
+        .hidden { display:none !important; }
+        .options-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+        .check { display:flex; align-items:center; gap:9px; margin-top:14px; font-size:13px; }
+        .check input { width:auto; }
+        @media (max-width:760px) {
+            header { padding:0 16px; }
+            main { margin:18px auto; }
+            .grid { grid-template-columns:1fr; }
+            .section { padding:17px; }
+            .list { max-height:42vh; }
+        }
+        @media (max-width:460px) { .options-grid { grid-template-columns:1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Nato Novex Admin</span></div>
+        <button id="logout-button" class="quiet hidden" type="button"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> ចាកចេញ</button>
+    </header>
+    <main>
+        <section id="login-panel" class="panel login">
+            <h1>ចូលផ្ទាំងគ្រប់គ្រង</h1>
+            <p class="muted">ប្រើគណនីដែលម្ចាស់ site បានបង្កើតឲ្យ។ ទំព័រនេះមិនមានការបង្កើតគណនីសាធារណៈទេ។</p>
+            <form id="login-form">
+                <label for="email">អ៊ីមែល</label>
+                <input id="email" type="email" autocomplete="username" required>
+                <label for="password">ពាក្យសម្ងាត់</label>
+                <input id="password" type="password" autocomplete="current-password" required>
+                <button class="primary full" type="submit"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> ចូលប្រើ</button>
+            </form>
+            <div id="setup-message" class="notice hidden"></div>
+            <div id="login-message" class="notice hidden"></div>
+        </section>
+
+        <section id="workspace" class="hidden">
+            <div class="toolbar">
+                <div><h1 style="margin-bottom:2px">ផ្ទាំងការងារ</h1><span id="role-label" class="pill"></span></div>
+                <span class="spacer"></span>
+                <button id="new-content-button" class="primary hidden" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i> បន្ថែមមាតិកា</button>
+            </div>
+            <div id="workspace-message" class="notice hidden"></div>
+
+            <section id="contributor-panel" class="panel section hidden" style="margin-top:18px">
+                <h2>ផ្ញើសំណួរថ្មី</h2>
+                <p class="muted">សំណួរដែលផ្ញើនឹងរង់ចាំ admin ពិនិត្យ មុនបង្ហាញលើវេបសាយ។</p>
+                <form id="submission-form">
+                    <label for="submission-type">ប្រភេទ</label>
+                    <select id="submission-type"><option value="quiz">សំណួរចូលឆ្លើយ</option><option value="math">លំហាត់គណិតវិទ្យា</option></select>
+                    <div id="quiz-fields">
+                        <label for="q-difficulty">កម្រិត</label>
+                        <select id="q-difficulty"><option value="normal">ធម្មតា</option><option value="hard">ពិបាក</option></select>
+                        <label for="q-text">សំណួរ</label>
+                        <textarea id="q-text" required style="min-height:100px;font-family:inherit"></textarea>
+                        <div class="options-grid">
+                            <div><label for="q-opt-0">ចម្លើយ A</label><input id="q-opt-0" required></div>
+                            <div><label for="q-opt-1">ចម្លើយ B</label><input id="q-opt-1" required></div>
+                            <div><label for="q-opt-2">ចម្លើយ C</label><input id="q-opt-2" required></div>
+                            <div><label for="q-opt-3">ចម្លើយ D</label><input id="q-opt-3" required></div>
+                        </div>
+                        <label for="q-correct">ចម្លើយត្រឹមត្រូវ</label>
+                        <select id="q-correct"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
+                    </div>
+                    <div id="math-fields" class="hidden">
+                        <label for="m-grade">ថ្នាក់</label>
+                        <select id="m-grade"><option>ថ្នាក់ទី ៧</option><option>ថ្នាក់ទី ៨</option><option>ថ្នាក់ទី ៩</option><option>ថ្នាក់ទី ១០</option><option>ថ្នាក់ទី ១១</option><option>ថ្នាក់ទី ១២</option></select>
+                        <label for="m-topic">មេរៀន/ប្រធានបទ</label><input id="m-topic">
+                        <label for="m-problem">លំហាត់</label><textarea id="m-problem" style="min-height:100px;font-family:inherit"></textarea>
+                        <div class="options-grid">
+                            <div><label for="m-opt-0">ចម្លើយ A</label><input id="m-opt-0"></div>
+                            <div><label for="m-opt-1">ចម្លើយ B</label><input id="m-opt-1"></div>
+                            <div><label for="m-opt-2">ចម្លើយ C</label><input id="m-opt-2"></div>
+                            <div><label for="m-opt-3">ចម្លើយ D</label><input id="m-opt-3"></div>
+                        </div>
+                        <label for="m-correct">ចម្លើយត្រឹមត្រូវ</label>
+                        <select id="m-correct"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
+                        <label for="m-hint">តម្រុយ (មិនបាច់ក៏បាន)</label><input id="m-hint">
+                        <label for="m-solution">សម្រាយ</label><textarea id="m-solution" style="min-height:100px;font-family:inherit"></textarea>
+                    </div>
+                    <button class="primary full" type="submit"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> ផ្ញើឲ្យ admin ពិនិត្យ</button>
+                </form>
+            </section>
+
+            <section id="admin-panel" class="grid hidden">
+                <div class="panel section">
+                    <div class="toolbar"><h2>មាតិកា</h2><span class="spacer"></span><select id="content-filter"><option value="all">ទាំងអស់</option><option value="quiz">សំណួរ</option><option value="math">គណិតវិទ្យា</option><option value="civilization">អរិយធម៌ខ្មែរ</option></select></div>
+                    <div id="content-list" class="list"></div>
+                </div>
+                <div class="panel section">
+                    <h2 id="editor-heading">មាតិកាថ្មី</h2>
+                    <label for="editor-type">ប្រភេទមាតិកា</label>
+                    <select id="editor-type"><option value="quiz">សំណួរ</option><option value="math">លំហាត់គណិតវិទ្យា</option><option value="civilization">អរិយធម៌ខ្មែរ</option></select>
+                    <label for="editor-json">ទិន្នន័យ JSON</label>
+                    <textarea id="editor-json" spellcheck="false"></textarea>
+                    <div id="gallery-images-field" class="hidden">
+                        <label for="editor-gallery-images">រូបភាពបន្ថែម (URL មួយក្នុងមួយបន្ទាត់)</label>
+                        <textarea id="editor-gallery-images" spellcheck="false" style="min-height:110px" placeholder="https://example.com/temple-2.jpg"></textarea>
+                        <p class="muted" style="font-size:12px;margin:6px 0 0">រូបទីមួយនឹងប្រើជារូបគម្រប; រូបទាំងអស់បង្ហាញក្នុងផ្ទាំងអានពេញ។ ប្រើតែ HTTPS URL។</p>
+                    </div>
+                    <label class="check"><input id="editor-approved" type="checkbox"> អនុម័ត និងបង្ហាញលើវេបសាយ</label>
+                    <div class="toolbar" style="margin-top:16px">
+                        <button id="save-content-button" class="primary" type="button"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> រក្សាទុក</button>
+                        <button id="delete-content-button" class="danger hidden" type="button"><i class="fa-solid fa-trash" aria-hidden="true"></i> លុប</button>
+                    </div>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <script>
+        const config = window.SUPABASE_CONFIG || {};
+        function isSafeBrowserKey(key) {
+            if (typeof key !== 'string' || key.startsWith('sb_secret_')) return false;
+            if (key.startsWith('sb_publishable_')) return true;
+            try {
+                const payload = JSON.parse(atob(key.split('.')[1]));
+                return payload.role === 'anon';
+            } catch {
+                return false;
+            }
+        }
+        const configured = config.url && config.anonKey
+            && !config.url.includes('YOUR-PROJECT')
+            && isSafeBrowserKey(config.anonKey);
+        const db = configured ? window.supabase.createClient(config.url, config.anonKey) : null;
+        let currentUser = null;
+        let currentRole = null;
+        let editingId = null;
+
+        const byId = (id) => document.getElementById(id);
+        const showMessage = (target, text, kind = '') => {
+            target.textContent = text;
+            target.className = `notice ${kind}`;
+            target.classList.remove('hidden');
+        };
+        const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+
+        if (!configured) {
+            const hasSecretKey = typeof config.anonKey === 'string' && config.anonKey.startsWith('sb_secret_');
+            const message = hasSecretKey
+                ? 'មិនអាចប្រើ Supabase secret/service-role key ក្នុង browser បានទេ។ សូម revoke/rotate key នោះ ហើយប្រើ Publishable key ឬ anon key ប៉ុណ្ណោះ។'
+                : 'ត្រូវដាក់ Supabase Project URL និង Publishable key ឬ anon key ក្នុង config.js មុនអាចចូលបាន។ កុំដាក់ service_role key ក្នុងឯកសារនេះ។';
+            showMessage(byId('setup-message'), message, 'error');
+        }
+
+        async function enterWorkspace(user) {
+            const { data, error } = await db.from('app_roles').select('role').eq('user_id', user.id).maybeSingle();
+            if (error || !data) throw new Error('គណនីនេះមិនទាន់មាន role។ សូមឲ្យ owner បន្ថែមសិទ្ធិ។');
+            currentUser = user;
+            currentRole = data.role;
+            byId('login-panel').classList.add('hidden');
+            byId('workspace').classList.remove('hidden');
+            byId('logout-button').classList.remove('hidden');
+            byId('role-label').textContent = currentRole;
+            const isAdmin = currentRole === 'owner' || currentRole === 'admin';
+            byId('admin-panel').classList.toggle('hidden', !isAdmin);
+            byId('contributor-panel').classList.toggle('hidden', isAdmin);
+            byId('new-content-button').classList.toggle('hidden', !isAdmin);
+            if (isAdmin) await loadContent();
+        }
+
+        byId('login-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (!db) return;
+            const message = byId('login-message');
+            message.classList.add('hidden');
+            const { data, error } = await db.auth.signInWithPassword({ email: byId('email').value.trim(), password: byId('password').value });
+            if (error) return showMessage(message, error.message, 'error');
+            try { await enterWorkspace(data.user); }
+            catch (err) { await db.auth.signOut(); showMessage(message, err.message, 'error'); }
+        });
+
+        byId('logout-button').addEventListener('click', async () => {
+            await db?.auth.signOut();
+            location.reload();
+        });
+
+        byId('submission-type').addEventListener('change', () => {
+            const isQuiz = byId('submission-type').value === 'quiz';
+            byId('quiz-fields').classList.toggle('hidden', !isQuiz);
+            byId('math-fields').classList.toggle('hidden', isQuiz);
+            byId('q-text').required = isQuiz;
+            byId('m-problem').required = !isQuiz;
+        });
+
+        byId('submission-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const isQuiz = byId('submission-type').value === 'quiz';
+            const contentType = isQuiz ? 'quiz' : 'math';
+            const data = isQuiz ? {
+                id: `q_${Date.now()}`,
+                difficulty: byId('q-difficulty').value,
+                question: byId('q-text').value.trim(),
+                options: [0,1,2,3].map((index) => byId(`q-opt-${index}`).value.trim()),
+                correctIndex: Number(byId('q-correct').value)
+            } : {
+                id: `math_${Date.now()}`,
+                grade: byId('m-grade').value,
+                topic: byId('m-topic').value.trim(),
+                problem: byId('m-problem').value.trim(),
+                options: [0,1,2,3].map((index) => byId(`m-opt-${index}`).value.trim()),
+                correctIndex: Number(byId('m-correct').value),
+                hint: byId('m-hint').value.trim(),
+                solution: byId('m-solution').value.trim()
+            };
+            const { error } = await db.from('content_items').insert({ content_type: contentType, data, approved: false, created_by: currentUser.id });
+            if (error) return showMessage(byId('workspace-message'), error.message, 'error');
+            event.target.reset();
+            byId('submission-type').dispatchEvent(new Event('change'));
+            showMessage(byId('workspace-message'), 'បានផ្ញើសំណួររួចហើយ។ វានឹងបង្ហាញបន្ទាប់ពី admin អនុម័ត។', 'success');
+        });
+
+        async function loadContent() {
+            const filter = byId('content-filter').value;
+            let query = db.from('content_items').select('*').order('created_at', { ascending: false });
+            if (filter !== 'all') query = query.eq('content_type', filter);
+            const { data, error } = await query;
+            if (error) return showMessage(byId('workspace-message'), error.message, 'error');
+            byId('content-list').innerHTML = (data || []).map((item) => {
+                const title = item.data?.question || item.data?.problem || item.data?.title || item.content_type;
+                return `<article class="item"><div class="item-main"><div class="item-title">${escapeHtml(title)}</div><div class="item-meta"><span class="pill">${escapeHtml(item.content_type)}</span> ${item.approved ? 'បានអនុម័ត' : 'កំពុងរង់ចាំ'}</div></div><button class="quiet" type="button" data-edit="${item.id}" title="កែសម្រួល"><i class="fa-solid fa-pen" aria-hidden="true"></i></button></article>`;
+            }).join('') || '<p class="muted">មិនទាន់មានមាតិកាទេ។</p>';
+            byId('content-list').querySelectorAll('[data-edit]').forEach((button) => button.addEventListener('click', () => selectContent(button.dataset.edit, data)));
+        }
+
+        function selectContent(id, items) {
+            const item = items.find((entry) => entry.id === id);
+            if (!item) return;
+            editingId = item.id;
+            byId('editor-heading').textContent = 'កែសម្រួលមាតិកា';
+            byId('editor-type').value = item.content_type;
+            byId('editor-type').dispatchEvent(new Event('change'));
+            byId('editor-json').value = JSON.stringify(item.data, null, 2);
+            byId('editor-gallery-images').value = (item.data.images || []).join('\n');
+            byId('editor-approved').checked = item.approved;
+            byId('delete-content-button').classList.remove('hidden');
+        }
+
+        byId('content-filter').addEventListener('change', loadContent);
+        byId('editor-type').addEventListener('change', () => {
+            byId('gallery-images-field').classList.toggle('hidden', byId('editor-type').value !== 'civilization');
+        });
+
+        byId('new-content-button').addEventListener('click', () => {
+            editingId = null;
+            byId('editor-heading').textContent = 'មាតិកាថ្មី';
+            byId('editor-type').value = 'quiz';
+            byId('editor-type').dispatchEvent(new Event('change'));
+            byId('editor-json').value = JSON.stringify({ difficulty: 'normal', question: '', options: ['', '', '', ''], correctIndex: 0 }, null, 2);
+            byId('editor-gallery-images').value = '';
+            byId('editor-approved').checked = false;
+            byId('delete-content-button').classList.add('hidden');
+        });
+
+        byId('save-content-button').addEventListener('click', async () => {
+            let data;
+            try { data = JSON.parse(byId('editor-json').value); }
+            catch { return showMessage(byId('workspace-message'), 'JSON មិនត្រឹមត្រូវទេ។ សូមពិនិត្យសញ្ញាវង់ក្រចក/ក្បៀស។', 'error'); }
+            if (byId('editor-type').value === 'civilization') {
+                data.images = byId('editor-gallery-images').value.split(/\r?\n/).map((url) => url.trim()).filter((url) => /^https:\/\//i.test(url));
+                if (!data.images.length && data.image) data.images = [data.image];
+            }
+            const record = { content_type: byId('editor-type').value, data, approved: byId('editor-approved').checked };
+            const result = editingId
+                ? await db.from('content_items').update(record).eq('id', editingId)
+                : await db.from('content_items').insert({ ...record, created_by: currentUser.id });
+            if (result.error) return showMessage(byId('workspace-message'), result.error.message, 'error');
+            showMessage(byId('workspace-message'), 'បានរក្សាទុកមាតិកា។', 'success');
+            await loadContent();
+        });
+
+        byId('delete-content-button').addEventListener('click', async () => {
+            if (!editingId || !confirm('លុបមាតិកានេះមែនទេ?')) return;
+            const { error } = await db.from('content_items').delete().eq('id', editingId);
+            if (error) return showMessage(byId('workspace-message'), error.message, 'error');
+            editingId = null;
+            byId('editor-json').value = '';
+            byId('editor-gallery-images').value = '';
+            byId('delete-content-button').classList.add('hidden');
+            showMessage(byId('workspace-message'), 'បានលុបមាតិកា។', 'success');
+            await loadContent();
+        });
+
+    </script>
+</body>
+</html>
+            if
