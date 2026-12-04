@@ -401,9 +401,21 @@
         #view-home .xd-panel .text-slate-400 { color: #475569 !important; }
         #view-home .xd-panel .text-cyan-300 { color: #0369a1 !important; }
         #header-site-name {
-            background: none !important;
-            color: #111827 !important;
-            -webkit-text-fill-color: #111827;
+            position: absolute !important;
+            width: 1px !important;
+            height: 1px !important;
+            padding: 0 !important;
+            margin: -1px !important;
+            overflow: hidden !important;
+            clip: rect(0, 0, 0, 0) !important;
+            white-space: nowrap !important;
+            border: 0 !important;
+        }
+        .site-brand-image { display:block; height:auto; flex:none; object-fit:contain; }
+        .site-brand-image-header { width:clamp(112px, 14vw, 174px); aspect-ratio:1795 / 876; }
+        .site-brand-image-footer { width:min(190px, 72vw); aspect-ratio:1795 / 876; }
+        @media (max-width:640px) {
+            .site-brand-image-header { width:clamp(96px, 27vw, 132px); }
         }
         header .text-slate-400,
         footer .text-slate-400 { color: #475569 !important; }
@@ -448,21 +460,10 @@
     <header class="sticky top-0 z-40 xd-panel border-b border-white/10">
         <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
             
-            <!-- Brand Logo & Name (SECRET TRIGGER: Tap 10 times on the name to open Admin PIN) -->
-            <div id="secret-brand-trigger" onclick="handleSecretBrandTap()" class="flex items-center gap-2.5 cursor-pointer select-none min-w-0">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-400 p-0.5 shadow-md shrink-0">
-                    <div class="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center overflow-hidden" id="header-logo-inner">
-                        <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                        </svg>
-                    </div>
-                </div>
-                <div class="truncate">
-                    <h1 id="header-site-name" class="font-display font-extrabold text-base sm:text-xl tracking-tight bg-gradient-to-r from-white via-indigo-200 to-cyan-300 bg-clip-text text-transparent truncate cursor-pointer">
-                        Nato Novex
-                    </h1>
-                    <p class="text-[10px] sm:text-xs text-slate-400 truncate">សំណួរ គណិតវិទ្យា & អរិយធម៌ខ្មែរ</p>
-                </div>
+            <!-- The uploaded Project logo is the complete site identity. -->
+            <div id="secret-brand-trigger" onclick="handleSecretBrandTap()" class="flex items-center shrink-0 cursor-pointer select-none">
+                <img id="header-logo-image" src="./images/ឡូហ្គោ PLALR ជាមួយពពុះជជែក.png" alt="Nato Novex" class="site-brand-image site-brand-image-header">
+                <h1 id="header-site-name" class="sr-only">Nato Novex</h1>
             </div>
 
             <!-- Compact Action Controls (Fits neatly on small mobile screens) -->
@@ -1431,15 +1432,8 @@
                 
                 <!-- Brand & Website Overview (5 Cols) -->
                 <div class="md:col-span-5 space-y-3">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 p-0.5 shadow-md shrink-0">
-                            <div class="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center overflow-hidden" id="footer-logo-inner">
-                                <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                                </svg>
-                            </div>
-                        </div>
-                        <span class="font-display font-extrabold text-lg text-white footer-site-name">Nato Novex</span>
+                    <div class="flex items-center">
+                        <img id="footer-logo-image" src="./images/ឡូហ្គោ PLALR ជាមួយពពុះជជែក.png" alt="Nato Novex" class="site-brand-image site-brand-image-footer">
                     </div>
                     <p id="footer-about-desc" class="text-slate-400 text-xs leading-relaxed">
                         វេទិកាសិក្សា និងកម្សាន្តបែបទំនើប សម្រាប់ឆ្លើយសំណួរចំណេះដឹងទូទៅ ដោះស្រាយលំហាត់គណិតវិទ្យា និងស្វែងយល់ពីអរិយធម៌ខ្មែរដ៏រុងរឿង ភ្ជាប់ផ្ទាល់ជាមួយ Telegram។
@@ -3513,7 +3507,7 @@
             const heroDesc = String(settings.heroDesc || DEFAULT_SETTINGS.heroDesc);
             document.title = `${siteName} - ប្រព័ន្ធសំណួរ គណិតវិទ្យា និងអរិយធម៌ខ្មែរ`;
             document.getElementById('header-site-name').textContent = siteName;
-            document.querySelectorAll('.home-site-name, .footer-site-name').forEach((element) => {
+            document.querySelectorAll('.home-site-name').forEach((element) => {
                 element.textContent = siteName;
             });
             document.getElementById('home-hero-title').textContent = heroTitle;
@@ -3523,27 +3517,10 @@
 
             const logoUrl = safeImageURL(settings.siteLogo) || safeImageURL(DEFAULT_SETTINGS.siteLogo);
             window.NATO_SITE_BRANDING = { siteName, siteLogo: logoUrl };
-            ['header-logo-inner', 'footer-logo-inner'].forEach((id) => {
-                const container = document.getElementById(id);
-                const fallback = container.querySelector('svg');
-                let image = container.querySelector('img[data-site-logo]');
-                if (!logoUrl) {
-                    image?.remove();
-                    fallback?.classList.remove('hidden');
-                    return;
-                }
-                if (!image) {
-                    image = document.createElement('img');
-                    image.dataset.siteLogo = 'true';
-                    image.alt = `${siteName} logo`;
-                    image.className = 'w-full h-full object-contain p-1';
-                    image.addEventListener('error', () => {
-                        image.remove();
-                        fallback?.classList.remove('hidden');
-                    }, { once: true });
-                    container.append(image);
-                }
-                fallback?.classList.add('hidden');
+            ['header-logo-image', 'footer-logo-image'].forEach((id) => {
+                const image = document.getElementById(id);
+                if (!image) return;
+                image.alt = siteName;
                 image.src = logoUrl;
             });
         }

@@ -19,6 +19,12 @@
     const safeImage = (value) => {
         const url = String(value || '').trim();
         if (!url) return '';
+        if (url.startsWith('./images/') && !url.includes('..')) {
+            try {
+                const parsed = new URL(url, location.href);
+                return ['https:', 'http:', 'file:'].includes(parsed.protocol) ? parsed.href : '';
+            } catch { return ''; }
+        }
         if (/^data:image\/(?:png|jpeg|gif|webp);base64,[a-z0-9+/]+=*$/i.test(url)) return url;
         try {
             const parsed = new URL(url, location.href);
@@ -35,8 +41,8 @@
     };
     const siteBrandMarkup = () => {
         const branding = window.NATO_SITE_BRANDING || {};
-        const logo = safeImage(branding.siteLogo);
-        return `<div class="community-profile-brand"><div class="community-profile-brand-mark">${logo ? `<img src="${escape(logo)}" alt="">` : '<i class="fa-solid fa-bolt" aria-hidden="true"></i>'}</div><div class="community-profile-brand-copy"><span>សហគមន៍សិក្សា</span><strong>${escape(branding.siteName || 'Nato Novex')}</strong></div></div>`;
+        const logo = safeImage(branding.siteLogo) || safeImage('./images/ឡូហ្គោ PLALR ជាមួយពពុះជជែក.png');
+        return `<div class="community-profile-brand"><img src="${escape(logo)}" alt="${escape(branding.siteName || 'Nato Novex')}" loading="lazy"></div>`;
     };
 
     function getClient() {

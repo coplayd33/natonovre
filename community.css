@@ -114,12 +114,8 @@
 .community-row { display:flex; align-items:center; gap:10px; }
 .community-stack { display:grid; gap:12px; }
 .community-profile-banner { padding:24px; background:linear-gradient(135deg,var(--profile-bg,#eaf2ff),#fff); border-bottom:1px solid #e3eaf3; }
-.community-profile-brand { width:fit-content; max-width:100%; display:flex; align-items:center; gap:9px; margin-bottom:18px; padding:7px 11px 7px 7px; border:1px solid rgba(30,53,88,.1); border-radius:13px; background:rgba(255,255,255,.82); box-shadow:0 3px 12px rgba(30,53,88,.06); }
-.community-profile-brand-mark { width:34px; height:34px; flex:none; display:grid; place-items:center; overflow:hidden; border-radius:10px; background:#111827; color:#67e8f9; font-size:17px; }
-.community-profile-brand-mark img { width:100%; height:100%; padding:4px; object-fit:contain; }
-.community-profile-brand-copy { min-width:0; display:grid; gap:1px; }
-.community-profile-brand-copy span { color:#64748b; font-size:10px; line-height:1.2; }
-.community-profile-brand-copy strong { max-width:min(54vw,260px); overflow:hidden; color:#172033; font-size:12px; line-height:1.35; text-overflow:ellipsis; white-space:nowrap; }
+.community-profile-brand { width:fit-content; max-width:100%; margin-bottom:18px; }
+.community-profile-brand img { display:block; width:min(210px,68vw); height:auto; aspect-ratio:1795 / 876; object-fit:contain; }
 .community-avatar { width:80px; height:80px; flex:none; border-radius:50%; border:4px solid #fff; object-fit:cover; background:#dbeafe; box-shadow:0 5px 16px rgba(30,53,88,.14); }
 .community-avatar-upload { display:flex; align-items:center; gap:14px; min-width:0; }
 .community-avatar-upload img { width:74px; height:74px; flex:none; border:2px solid #dbe5f1; border-radius:50%; object-fit:cover; background:#eaf2ff; }
