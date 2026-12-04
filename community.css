@@ -2,7 +2,7 @@
     height: 40px;
     min-width: 40px;
     border: 1px solid #dbe5f1;
-    background: #fff;
+    background: rgba(255,255,255,.94);
     color: #1d3558;
     border-radius: 10px;
     padding: 0 10px;
@@ -38,6 +38,7 @@
     color: #172033;
     font-family: "Kantumruy Pro", sans-serif;
 }
+.community-profile-dialog { width:min(900px,100%); max-height:calc(100vh - 40px); }
 .community-dialog-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 20px; border-bottom:1px solid #e8edf4; }
 .community-dialog-header h2 { margin:0; color:#111827; font-size:19px; }
 .community-dialog-body { padding:20px; }
@@ -72,6 +73,20 @@
 .community-bg-rose { --profile-bg:#fff0f3; }
 .community-bg-amber { --profile-bg:#fff5df; }
 .community-bg-slate { --profile-bg:#edf1f5; }
+.community-profile-heading { display:flex; align-items:center; gap:14px; min-width:0; }
+.community-profile-identity { flex:1; min-width:0; }
+.community-profile-menu { width:40px; height:40px; flex:none; display:grid; place-items:center; border:1px solid rgba(30,53,88,.12); border-radius:11px; background:rgba(255,255,255,.72); color:#1e3558; font-size:17px; cursor:pointer; }
+.community-profile-content { display:grid; gap:8px; }
+.community-profile-section { padding-bottom:18px; border-bottom:1px solid #e8edf4; }
+.profile-settings-drawer { position:fixed; inset:0; z-index:5; display:none; }
+.profile-settings-drawer.is-open { display:block; }
+.profile-settings-backdrop { position:absolute; inset:0; width:100%; height:100%; border:0; background:rgba(15,23,42,.52); cursor:pointer; }
+.profile-settings-panel { position:absolute; inset:0 auto 0 0; width:min(420px,92vw); height:100%; overflow-y:auto; background:#fff; box-shadow:18px 0 55px rgba(15,23,42,.24); transform:translateX(-102%); transition:transform .22s ease-out; }
+.profile-settings-drawer.is-open .profile-settings-panel { transform:translateX(0); }
+.profile-settings-panel .community-dialog-header { position:sticky; top:0; z-index:1; background:#fff; }
+.community-settings-section { margin-bottom:14px; padding-bottom:14px; border-bottom:1px solid #e8edf4; }
+.community-settings-section-title { margin:0 0 12px; color:#172033; font-size:14px; font-weight:800; }
+.community-settings-section .community-field:last-child { margin-bottom:0; }
 .community-section-title { margin:18px 0 10px; color:#172033; font-size:15px; font-weight:800; }
 .community-list { display:grid; gap:9px; }
 .community-list-item { display:flex; align-items:center; gap:10px; padding:10px; border:1px solid #e7edf5; border-radius:10px; background:#fff; }
@@ -81,6 +96,24 @@
 .community-status { margin-top:12px; padding:10px 12px; border-radius:9px; color:#1849a9; background:#eff6ff; font-size:13px; line-height:1.6; }
 .community-status.error { color:#a51d2d; background:#fff0f1; }
 .community-status.success { color:#087443; background:#ecfdf3; }
+.article-comments-trigger { min-height:44px; display:inline-flex; align-items:center; gap:9px; padding:0 15px; border:1px solid #dce5ef; border-radius:11px; background:#f7f9fc; color:#1e3558; font:700 13px "Kantumruy Pro",sans-serif; cursor:pointer; }
+.article-comments-trigger i { color:#2458d8; font-size:15px; }
+.comments-drawer { position:fixed; inset:0; z-index:85; display:none; align-items:stretch; justify-content:flex-end; background:rgba(15,23,42,.48); }
+.comments-drawer.is-open { display:flex; }
+.comments-drawer-backdrop { position:absolute; inset:0; border:0; background:transparent; cursor:pointer; }
+.comments-drawer-panel { position:relative; z-index:1; width:min(440px,100%); height:100%; display:flex; flex-direction:column; background:#fff; color:#172033; box-shadow:-16px 0 48px rgba(15,23,42,.2); animation:comments-drawer-in .2s ease-out; }
+.comments-drawer-header { flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; border-bottom:1px solid #e8edf4; }
+.comments-drawer-header h2 { margin:0; color:#111827; font-size:17px; }
+.comments-drawer-body { flex:1; min-height:0; overflow-y:auto; padding:4px 16px 16px; overscroll-behavior:contain; }
+.comments-drawer-body .community-list { gap:0; }
+.comments-drawer-body .community-comment { display:flex; align-items:flex-start; gap:10px; padding:14px 0; border-bottom:1px solid #edf1f6; }
+.comments-drawer-body .community-comment .community-avatar { width:38px; height:38px; border:0; }
+.comments-drawer-body .community-comment-meta { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+.comments-drawer-body .community-comment-meta time { color:#667085; font-size:11px; }
+.comments-drawer-body .community-comment-body { margin:5px 0 0; color:#27364a; font-size:14px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
+.comments-drawer-body .community-comment-form { position:sticky; bottom:-16px; display:grid; grid-template-columns:1fr auto; gap:8px; margin:0 -16px -16px; padding:12px 16px max(16px,env(safe-area-inset-bottom)); border-top:1px solid #e8edf4; background:#fff; }
+.comments-drawer-body .community-comment-form textarea { min-height:42px; max-height:120px; resize:vertical; }
+@keyframes comments-drawer-in { from { transform:translateX(24px); opacity:.7; } to { transform:translateX(0); opacity:1; } }
 #civ-detail-modal {
     position:fixed;
     inset:0;
@@ -90,7 +123,7 @@
     padding:0;
     align-items:stretch;
     justify-content:stretch;
-    background:#f4f7fc;
+    background:rgba(235,243,252,.76);
 }
 #civ-detail-modal.flex { display:flex; }
 #civ-detail-content {
@@ -103,7 +136,9 @@
     border:0;
     border-radius:0;
     overflow:visible;
-    background:#fff;
+    background:rgba(255,255,255,.93);
+    -webkit-backdrop-filter:blur(3px);
+    backdrop-filter:blur(3px);
     color:#172033;
 }
 #civ-detail-content .article-gallery {
@@ -111,9 +146,9 @@
     grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));
     gap:8px;
     padding:8px;
-    background:#e9eef5;
+    background:rgba(233,238,245,.82);
 }
-.article-gallery-wrap { background:#e9eef5; }
+.article-gallery-wrap { background:rgba(233,238,245,.82); }
 #civ-detail-modal .article-close { position:fixed; top:14px; right:14px; z-index:75; }
 .article-gallery-empty { display:grid; min-height:220px; place-items:center; color:#526176; font:600 14px "Kantumruy Pro",sans-serif; }
 .article-gallery-image {
@@ -132,23 +167,20 @@
 }
 #civ-detail-content .article-body > h1 { color:#111827; font-size:clamp(24px,4vw,34px); line-height:1.35; }
 #civ-detail-content .article-copy { color:#27364a; font-size:16px; line-height:2; white-space:pre-line; }
-#article-community { margin-top:28px; padding-top:20px; border-top:1px solid #e4e9f1; }
-#article-community .community-comment { display:flex; align-items:flex-start; gap:10px; padding:12px 0; border-bottom:1px solid #edf1f6; }
-#article-community .community-comment .community-avatar { width:38px; height:38px; border:0; }
 .community-comment-main { flex:1; min-width:0; }
-.community-comment-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-.community-comment-meta time { color:#667085; font-size:11px; }
-.community-comment-body { margin:5px 0 0; color:#27364a; font-size:14px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
-.community-comment-form { display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:14px; }
-.community-comment-form textarea { min-height:44px; max-height:140px; resize:vertical; }
 @media (max-width:640px) {
     #community-account-button { width:38px; min-width:38px; height:38px; padding:0; }
     #community-account-button .community-account-label { display:none; }
     .community-modal { padding:0; }
-    .community-dialog { min-height:100vh; border:0; border-radius:0; }
+    .community-dialog { min-height:100vh; border:0; border-radius:0; background:rgba(255,255,255,.94); }
+    .community-profile-dialog { width:100%; max-height:none; }
     .community-dialog-body { padding:16px; }
+    .profile-settings-panel { width:100%; }
     #civ-detail-content .article-body { padding:18px 16px 40px; }
     #civ-detail-content .article-copy { font-size:15px; line-height:1.9; }
     .article-gallery-image { max-height:54vh; }
-    .community-comment-form { grid-template-columns:1fr; }
+    .comments-drawer { align-items:flex-end; }
+    .comments-drawer-panel { width:100%; height:min(78vh,720px); height:min(78dvh,720px); border-radius:16px 16px 0 0; box-shadow:0 -16px 48px rgba(15,23,42,.22); animation:comments-sheet-in .2s ease-out; }
+    .comments-drawer-body .community-comment-form { grid-template-columns:1fr; }
 }
+@keyframes comments-sheet-in { from { transform:translateY(24px); opacity:.7; } to { transform:translateY(0); opacity:1; } }

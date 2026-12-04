@@ -5,6 +5,7 @@
     let ownProfile = null;
     let modalBody = null;
     let avatarPreviewUrl = null;
+    let activeCommentArticleKey = null;
     const avatarBucket = 'profile-avatars';
     const avatarTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']);
     const maxAvatarSize = 5 * 1024 * 1024;
@@ -50,6 +51,16 @@
         if (document.getElementById('community-modal')) return;
         document.body.insertAdjacentHTML('beforeend', `
             <div id="community-modal" class="community-modal" aria-hidden="true">
+                <div id="profile-settings-drawer" class="profile-settings-drawer" aria-hidden="true">
+                    <button class="profile-settings-backdrop" type="button" data-profile-settings-close aria-label="បិទការកំណត់"></button>
+                    <aside class="profile-settings-panel" role="dialog" aria-modal="true" aria-labelledby="profile-settings-title">
+                        <header class="community-dialog-header">
+                            <h2 id="profile-settings-title">ការកំណត់ប្រវត្តិរូប</h2>
+                            <button class="community-close" type="button" data-profile-settings-close aria-label="បិទ"><i class="fa-solid fa-xmark"></i></button>
+                        </header>
+                        <div id="profile-settings-body" class="community-dialog-body"></div>
+                    </aside>
+                </div>
                 <section class="community-dialog" role="dialog" aria-modal="true" aria-labelledby="community-modal-title">
                     <header class="community-dialog-header">
                         <h2 id="community-modal-title">គណនី</h2>
@@ -63,10 +74,56 @@
         modalBody = document.getElementById('community-modal-body');
         modal.addEventListener('click', (event) => {
             if (event.target === modal || event.target.closest('[data-community-close]')) closeModal();
+            if (event.target.closest('[data-profile-settings-close]')) closeProfileSettings();
         });
         document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+            if (event.key !== 'Escape') return;
+            if (document.getElementById('article-comments-drawer')?.classList.contains('is-open')) closeArticleCommentsDrawer();
+            else if (document.getElementById('profile-settings-drawer')?.classList.contains('is-open')) closeProfileSettings();
+            else if (modal.classList.contains('is-open')) closeModal();
         });
+    }
+
+    function ensureCommentsDrawer() {
+        if (document.getElementById('article-comments-drawer')) return;
+        document.body.insertAdjacentHTML('beforeend', `
+            <div id="article-comments-drawer" class="comments-drawer" aria-hidden="true">
+                <button class="comments-drawer-backdrop" type="button" data-comments-close aria-label="បិទមតិយោបល់"></button>
+                <section class="comments-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="article-comments-title">
+                    <header class="comments-drawer-header">
+                        <h2 id="article-comments-title">មតិយោបល់</h2>
+                        <button class="community-close" type="button" data-comments-close aria-label="បិទ"><i class="fa-solid fa-xmark"></i></button>
+                    </header>
+                    <div id="article-comments-drawer-body" class="comments-drawer-body"></div>
+                </section>
+            </div>
+        `);
+        const drawer = document.getElementById('article-comments-drawer');
+        drawer.addEventListener('click', (event) => {
+            if (event.target === drawer || event.target.closest('[data-comments-close]')) closeArticleCommentsDrawer();
+        });
+    }
+
+    function openArticleCommentsDrawer(articleKey) {
+        ensureCommentsDrawer();
+        activeCommentArticleKey = String(articleKey);
+        const drawer = document.getElementById('article-comments-drawer');
+        drawer.classList.add('is-open');
+        drawer.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('overflow-hidden');
+        openArticleComments(activeCommentArticleKey);
+    }
+
+    function closeArticleCommentsDrawer() {
+        const drawer = document.getElementById('article-comments-drawer');
+        if (!drawer) return;
+        drawer.classList.remove('is-open');
+        drawer.setAttribute('aria-hidden', 'true');
+        activeCommentArticleKey = null;
+        if (!document.getElementById('civ-detail-modal')?.classList.contains('flex')
+            && !document.getElementById('community-modal')?.classList.contains('is-open')) {
+            document.body.classList.remove('overflow-hidden');
+        }
     }
 
     function ensureAccountButton() {
@@ -84,10 +141,12 @@
         actions.insertBefore(button, soundButton || null);
     }
 
-    function showModal(title) {
+    function showModal(title, variant = '') {
         ensureModal();
         document.getElementById('community-modal-title').textContent = title;
         const modal = document.getElementById('community-modal');
+        modal.querySelector('.community-dialog').classList.toggle('community-profile-dialog', variant === 'profile');
+        closeProfileSettings();
         modal.classList.add('is-open');
         modal.setAttribute('aria-hidden', 'false');
         document.body.classList.add('overflow-hidden');
@@ -96,11 +155,26 @@
     function closeModal() {
         const modal = document.getElementById('community-modal');
         if (!modal) return;
+        closeProfileSettings();
         modal.classList.remove('is-open');
         modal.setAttribute('aria-hidden', 'true');
         if (!document.getElementById('civ-detail-modal')?.classList.contains('flex')) {
             document.body.classList.remove('overflow-hidden');
         }
+    }
+
+    function openProfileSettings() {
+        const drawer = document.getElementById('profile-settings-drawer');
+        if (!drawer) return;
+        drawer.classList.add('is-open');
+        drawer.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeProfileSettings() {
+        const drawer = document.getElementById('profile-settings-drawer');
+        if (!drawer) return;
+        drawer.classList.remove('is-open');
+        drawer.setAttribute('aria-hidden', 'true');
     }
 
     function setFeedback(text, type = '') {
@@ -110,7 +184,10 @@
 
     function bindProfileLinks(root = modalBody) {
         root?.querySelectorAll('[data-profile-id]').forEach((button) => {
-            button.addEventListener('click', () => openProfile(button.dataset.profileId));
+            button.addEventListener('click', () => {
+                if (button.closest('#article-comments-drawer')) closeArticleCommentsDrawer();
+                openProfile(button.dataset.profileId);
+            });
         });
     }
 
@@ -150,7 +227,7 @@
     async function openProfile(userId) {
         if (!userId) return session ? renderOwnProfile() : renderSignedOut();
         if (session && userId === session.user.id) return renderOwnProfile();
-        showModal('ប្រវត្តិរូប');
+        showModal('ប្រវត្តិរូប', 'profile');
         modalBody.innerHTML = '<p class="muted">កំពុងបើកប្រវត្តិរូប…</p>';
         try {
             const profile = await fetchProfile(userId);
@@ -184,7 +261,7 @@
     }
 
     async function renderOwnProfile() {
-        showModal('ប្រវត្តិរូប និងការកំណត់');
+        showModal('ប្រវត្តិរូប', 'profile');
         modalBody.innerHTML = '<p class="muted">កំពុងបើកគណនី…</p>';
         try {
             ownProfile = await fetchProfile(session.user.id);
@@ -212,32 +289,54 @@
         if (avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl);
         avatarPreviewUrl = null;
         modalBody.innerHTML = `
-            <div class="community-profile-banner community-bg-${profileBackground(p.profile_background)}">
-                <div class="community-row">${profileImage(p)}<div><div class="community-person-name">${escape(p.display_name)}</div><div class="community-username">@${escape(p.username)}</div></div></div>
-            </div>
-            <div class="community-dialog-body">
-                <form id="community-profile-form" class="community-stack">
-                    <div class="community-field"><label for="profile-name">ឈ្មោះបង្ហាញ</label><input id="profile-name" maxlength="60" required value="${escape(p.display_name)}"></div>
-                    <div class="community-field"><label for="profile-username">Username</label><input id="profile-username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required value="${escape(p.username)}"><small>ប្រើតែអក្សរ អក្សរលេខ និង _</small></div>
-                    <div class="community-avatar-upload">
-                        <img id="profile-avatar-preview" src="${escape(safeImage(p.avatar_url))}" alt="រូប Profile" onerror="this.hidden=true" ${safeImage(p.avatar_url) ? '' : 'hidden'}>
-                        <div class="community-field"><label for="profile-avatar-file">អាប់ឡូតរូប Profile</label><input id="profile-avatar-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif"><small>JPG, PNG, WebP, GIF ឬ AVIF, មិនលើស 5 MB</small></div>
+            <div class="community-profile-page">
+                <div class="community-profile-banner community-bg-${profileBackground(p.profile_background)}">
+                    <div class="community-profile-heading">
+                        ${profileImage(p)}
+                        <div class="community-profile-identity"><div class="community-person-name">${escape(p.display_name)}</div><div class="community-username">@${escape(p.username)}</div></div>
+                        <button id="profile-settings-toggle" class="community-profile-menu" type="button" aria-label="ការកំណត់ប្រវត្តិរូប" title="ការកំណត់ប្រវត្តិរូប"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                     </div>
-                    <div class="community-field"><label for="profile-avatar">ឬដាក់លីងរូប Profile</label><input id="profile-avatar" type="url" placeholder="https://..." value="${escape(p.avatar_url || '')}"></div>
-                    <div class="community-field"><label for="profile-background">ពណ៌ផ្ទៃ Profile</label><select id="profile-background"><option value="blue">ខៀវ</option><option value="mint">បៃតងស្រាល</option><option value="violet">ស្វាយស្រាល</option><option value="rose">ផ្កាឈូក</option><option value="amber">មាសស្រាល</option><option value="slate">ប្រផេះ</option></select></div>
-                    <div class="community-field"><label for="profile-bio">អំពីខ្ញុំ</label><textarea id="profile-bio" maxlength="180" placeholder="សរសេរណែនាំខ្លួនខ្លីៗ">${escape(p.bio || '')}</textarea></div>
-                    <div class="community-field"><label for="profile-password">ពាក្យសម្ងាត់ថ្មី (ទុកទទេបើមិនប្តូរ)</label><input id="profile-password" type="password" autocomplete="new-password" minlength="8" placeholder="យ៉ាងតិច 8 តួអក្សរ"></div>
-                    <button class="community-button" type="submit"><i class="fa-solid fa-floppy-disk"></i> រក្សាទុក Profile</button>
-                </form>
-                <div id="community-feedback"></div>
-                <h3 class="community-section-title">ស្វែងរកមិត្តដោយ Username</h3>
-                <form id="community-find-friend" class="community-row"><input id="friend-username" aria-label="Username មិត្ត" placeholder="ឧ. sokha_01"><button class="community-button" type="submit"><i class="fa-solid fa-magnifying-glass"></i> ស្វែងរក</button></form>
-                <div id="friend-search-result"></div>
-                <div id="community-social-lists"></div>
-                <button id="community-logout" class="community-button danger" type="button"><i class="fa-solid fa-arrow-right-from-bracket"></i> ចាកចេញ</button>
+                    <p class="community-bio">${escape(p.bio || 'មិនទាន់មានព័ត៌មានណែនាំ។')}</p>
+                </div>
+                <div class="community-dialog-body community-profile-content">
+                    <section class="community-profile-section">
+                        <h3 class="community-section-title">ស្វែងរកមិត្តដោយ Username</h3>
+                        <form id="community-find-friend" class="community-row"><input id="friend-username" aria-label="Username មិត្ត" placeholder="ឧ. sokha_01"><button class="community-button" type="submit"><i class="fa-solid fa-magnifying-glass"></i> ស្វែងរក</button></form>
+                        <div id="friend-search-result"></div>
+                    </section>
+                    <div id="community-social-lists"></div>
+                    <button id="community-logout" class="community-button danger" type="button"><i class="fa-solid fa-arrow-right-from-bracket"></i> ចាកចេញ</button>
+                </div>
             </div>
         `;
+        const settingsBody = document.getElementById('profile-settings-body');
+        settingsBody.innerHTML = `
+            <form id="community-profile-form" class="community-stack">
+                <section class="community-settings-section">
+                    <h3 class="community-settings-section-title">រូបភាព Profile</h3>
+                    <div class="community-avatar-upload">
+                        <img id="profile-avatar-preview" src="${escape(safeImage(p.avatar_url))}" alt="រូប Profile" onerror="this.hidden=true" ${safeImage(p.avatar_url) ? '' : 'hidden'}>
+                        <div class="community-field"><label for="profile-avatar-file">អាប់ឡូតរូបភាព</label><input id="profile-avatar-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif"><small>JPG, PNG, WebP, GIF ឬ AVIF, មិនលើស 5 MB</small></div>
+                    </div>
+                    <div class="community-field"><label for="profile-avatar">ឬដាក់លីងរូប Profile</label><input id="profile-avatar" type="url" placeholder="https://..." value="${escape(p.avatar_url || '')}"></div>
+                </section>
+                <section class="community-settings-section">
+                    <h3 class="community-settings-section-title">ព័ត៌មានផ្ទាល់ខ្លួន</h3>
+                    <div class="community-field"><label for="profile-name">ឈ្មោះបង្ហាញ</label><input id="profile-name" maxlength="60" required value="${escape(p.display_name)}"></div>
+                    <div class="community-field"><label for="profile-username">Username</label><input id="profile-username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required value="${escape(p.username)}"><small>ប្រើតែអក្សរ អក្សរលេខ និង _</small></div>
+                    <div class="community-field"><label for="profile-bio">អំពីខ្ញុំ</label><textarea id="profile-bio" maxlength="180" placeholder="សរសេរណែនាំខ្លួនខ្លីៗ">${escape(p.bio || '')}</textarea></div>
+                    <div class="community-field"><label for="profile-background">ពណ៌ផ្ទៃ Profile</label><select id="profile-background"><option value="blue">ខៀវ</option><option value="mint">បៃតងស្រាល</option><option value="violet">ស្វាយស្រាល</option><option value="rose">ផ្កាឈូក</option><option value="amber">មាសស្រាល</option><option value="slate">ប្រផេះ</option></select></div>
+                </section>
+                <section class="community-settings-section">
+                    <h3 class="community-settings-section-title">សុវត្ថិភាព</h3>
+                    <div class="community-field"><label for="profile-password">ពាក្យសម្ងាត់ថ្មី</label><input id="profile-password" type="password" autocomplete="new-password" minlength="8" placeholder="ទុកទទេបើមិនប្តូរ"></div>
+                </section>
+                <div id="community-feedback"></div>
+                <button class="community-button" type="submit"><i class="fa-solid fa-floppy-disk"></i> រក្សាទុកការកំណត់</button>
+            </form>
+        `;
         document.getElementById('profile-background').value = profileBackground(p.profile_background);
+        document.getElementById('profile-settings-toggle').addEventListener('click', openProfileSettings);
         document.getElementById('profile-avatar-file').addEventListener('change', previewAvatarFile);
         document.getElementById('profile-avatar').addEventListener('input', (event) => {
             const fileInput = document.getElementById('profile-avatar-file');
@@ -311,8 +410,11 @@
             if (passwordError) return setFeedback(`Profile បានរក្សាទុក ប៉ុន្តែប្តូរពាក្យសម្ងាត់មិនបាន៖ ${passwordError.message}`, 'error');
         }
         ownProfile = profile;
-        setFeedback('បានរក្សាទុកប្រវត្តិរូបរួចរាល់។', 'success');
         renderAccountButton();
+        renderOwnProfileForm();
+        await renderSocialLists();
+        openProfileSettings();
+        setFeedback('បានរក្សាទុកប្រវត្តិរូបរួចរាល់។', 'success');
     }
 
     async function findFriend(event) {
@@ -378,18 +480,19 @@
     }
 
     async function openArticleComments(articleKey) {
-        const panel = document.getElementById('article-community');
+        ensureCommentsDrawer();
+        const panel = document.getElementById('article-comments-drawer-body');
         if (!panel) return;
-        panel.innerHTML = '<h2 class="community-section-title">មតិយោបល់</h2><p class="community-username">កំពុងផ្ទុកមតិយោបល់…</p>';
+        panel.innerHTML = '<p class="community-username">កំពុងផ្ទុកមតិយោបល់…</p>';
         const db = getClient();
-        if (!db) return panel.innerHTML = `${panel.innerHTML}${statusMarkup('មិនទាន់កំណត់ Supabase key ត្រឹមត្រូវ។', 'error')}`;
+        if (!db) return panel.innerHTML = statusMarkup('មិនទាន់កំណត់ Supabase key ត្រឹមត្រូវ។', 'error');
         const { data: comments, error } = await db.from('article_comments')
             .select('id,user_id,body,created_at')
             .eq('article_key', String(articleKey))
             .eq('is_hidden', false)
             .order('created_at', { ascending: true })
             .limit(100);
-        if (error) return panel.innerHTML = `<h2 class="community-section-title">មតិយោបល់</h2>${statusMarkup('ត្រូវដំណើរការ supabase/community.sql មុនបើក comments។', 'error')}`;
+        if (error) return panel.innerHTML = statusMarkup('ត្រូវដំណើរការ supabase/community.sql មុនបើក comments។', 'error');
         const userIds = [...new Set((comments || []).map(comment => comment.user_id))];
         let profiles = [];
         if (userIds.length) {
@@ -403,14 +506,14 @@
             const canDelete = session?.user?.id === comment.user_id;
             return `<article class="community-comment">${profileImage(profile)}<div class="community-comment-main"><div class="community-comment-meta"><button type="button" data-profile-id="${escape(comment.user_id)}">${escape(profile?.display_name || 'សមាជិក')}</button><span class="community-username">@${escape(profile?.username || '')}</span><time>${escape(date)}</time>${canDelete ? `<button class="community-button danger" type="button" data-delete-comment="${escape(comment.id)}">លុប</button>` : ''}</div><p class="community-comment-body">${escape(comment.body)}</p></div></article>`;
         }).join('');
+        document.getElementById('article-comments-title').textContent = `មតិយោបល់ (${(comments || []).length})`;
         panel.innerHTML = `
-            <h2 class="community-section-title">មតិយោបល់ (${(comments || []).length})</h2>
             <div class="community-list">${commentHtml || '<p class="community-username">មិនទាន់មានមតិយោបល់ទេ។</p>'}</div>
             ${session ? `<form id="article-comment-form" class="community-comment-form"><textarea id="article-comment-text" maxlength="1500" required placeholder="សរសេរមតិរបស់អ្នក…"></textarea><button class="community-button" type="submit"><i class="fa-solid fa-paper-plane"></i> ផ្ញើ</button></form>` : '<button id="comment-sign-in" class="community-button secondary" type="button"><i class="fa-brands fa-google"></i> ចូល Google ដើម្បីបញ្ចេញមតិ</button>'}
             <div id="article-comment-feedback"></div>
         `;
         bindProfileLinks(panel);
-        panel.querySelector('#comment-sign-in')?.addEventListener('click', renderSignedOut);
+        panel.querySelector('#comment-sign-in')?.addEventListener('click', () => { closeArticleCommentsDrawer(); renderSignedOut(); });
         panel.querySelectorAll('[data-delete-comment]').forEach(button => button.addEventListener('click', () => deleteComment(button.dataset.deleteComment, articleKey)));
         panel.querySelector('#article-comment-form')?.addEventListener('submit', async (event) => {
             event.preventDefault();
@@ -436,7 +539,7 @@
     }
 
     function renderArticleComments(articleKey) {
-        openArticleComments(articleKey);
+        openArticleCommentsDrawer(articleKey);
     }
 
     function renderAccountButton() {
@@ -472,14 +575,16 @@
                 session = newSession;
                 ownProfile = session ? await fetchProfile(session.user.id).catch(() => null) : null;
                 renderAccountButton();
-                const articleKey = document.getElementById('civ-detail-content')?.dataset.articleKey;
-                if (articleKey && document.getElementById('civ-detail-modal')?.classList.contains('flex')) renderArticleComments(articleKey);
-                if (modalBody?.querySelector('#community-profile-form') && session) await renderOwnProfile();
+                if (activeCommentArticleKey && document.getElementById('article-comments-drawer')?.classList.contains('is-open')) {
+                    openArticleComments(activeCommentArticleKey);
+                }
+                if (document.getElementById('community-profile-form') && session) await renderOwnProfile();
             }, 0);
         });
     }
 
     window.renderArticleComments = renderArticleComments;
+    window.openArticleCommentsDrawer = openArticleCommentsDrawer;
     window.openCommunityProfile = openProfile;
     window.openCommunitySignIn = renderSignedOut;
     document.addEventListener('DOMContentLoaded', initializeCommunity, { once: true });
