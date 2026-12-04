@@ -446,7 +446,7 @@
         <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
             
             <!-- Brand Logo & Name (SECRET TRIGGER: Tap 10 times on the name to open Admin PIN) -->
-            <div id="secret-brand-trigger" class="flex items-center gap-2.5 cursor-pointer select-none min-w-0">
+            <div id="secret-brand-trigger" onclick="handleSecretBrandTap()" class="flex items-center gap-2.5 cursor-pointer select-none min-w-0">
                 <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-400 p-0.5 shadow-md shrink-0">
                     <div class="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center overflow-hidden" id="header-logo-inner">
                         <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -455,7 +455,7 @@
                     </div>
                 </div>
                 <div class="truncate">
-                    <h1 id="header-site-name" onclick="handleSecretBrandTap()" class="font-display font-extrabold text-base sm:text-xl tracking-tight bg-gradient-to-r from-white via-indigo-200 to-cyan-300 bg-clip-text text-transparent truncate cursor-pointer">
+                    <h1 id="header-site-name" class="font-display font-extrabold text-base sm:text-xl tracking-tight bg-gradient-to-r from-white via-indigo-200 to-cyan-300 bg-clip-text text-transparent truncate cursor-pointer">
                         Nato Novex
                     </h1>
                     <p class="text-[10px] sm:text-xs text-slate-400 truncate">សំណួរ គណិតវិទ្យា & អរិយធម៌ខ្មែរ</p>
@@ -1592,9 +1592,9 @@
             showToast(soundEnabled ? 'បានបើកសំឡេង' : 'បានបិទសំឡេង', 'info');
         }
 
-        /* =====================================================================
-           2. SECRET ADMIN ACCESS (10x TAP ON SITE NAME)
-           ===================================================================== */
+          /* =====================================================================
+              2. SECRET ADMIN ACCESS (5x TAP ON BRAND)
+              ===================================================================== */
         let secretTapCount = 0;
         let secretTapTimer = null;
 
@@ -1603,9 +1603,9 @@
             clearTimeout(secretTapTimer);
             secretTapTimer = setTimeout(() => {
                 secretTapCount = 0;
-            }, 1500);
+            }, 2500);
 
-            if (secretTapCount >= 10) {
+            if (secretTapCount >= 5) {
                 secretTapCount = 0;
                 requestAdminAccess();
             } else if (secretTapCount === 1) {
@@ -1999,6 +1999,9 @@
             if (navHome) navHome.className = `btn-xd site-nav-button ${viewName === 'home' ? 'btn-xd-primary text-white' : 'btn-xd-dark text-slate-200'} rounded-xl font-semibold text-xs`;
             if (navMath) navMath.className = `btn-xd site-nav-button ${viewName === 'math' ? 'btn-xd-cyan text-white' : 'btn-xd-dark text-cyan-300'} rounded-xl font-semibold text-xs`;
             if (navCiv) navCiv.className = `btn-xd site-nav-button ${viewName === 'civilization' ? 'btn-xd-amber text-white' : 'btn-xd-dark text-amber-300'} rounded-xl font-semibold text-xs`;
+            document.querySelectorAll('[data-mobile-view]').forEach((button) => {
+                button.classList.toggle('is-active', button.dataset.mobileView === viewName);
+            });
 
             if (viewName === 'quiz') {
                 initQuizSession();
@@ -2666,6 +2669,7 @@
                 switchView('admin');
                 return;
             }
+            document.body.classList.add('admin-pin-open');
             document.getElementById('pin-input').value = '';
             document.getElementById('pin-modal').classList.remove('hidden');
             document.getElementById('pin-modal').classList.add('flex');
@@ -2675,6 +2679,7 @@
         function closePinModal() {
             document.getElementById('pin-modal').classList.add('hidden');
             document.getElementById('pin-modal').classList.remove('flex');
+            document.body.classList.remove('admin-pin-open');
         }
 
         function verifyPin() {

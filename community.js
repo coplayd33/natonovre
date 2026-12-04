@@ -148,6 +148,8 @@
         if (document.getElementById('mobile-social-nav')) return;
         document.body.insertAdjacentHTML('beforeend', `
             <nav id="mobile-social-nav" class="mobile-social-nav" aria-label="ម៉ឺនុយសហគមន៍">
+                <button type="button" data-mobile-view="quiz"><i class="fa-solid fa-gamepad"></i><span>សំណួរ</span></button>
+                <button type="button" data-mobile-view="math"><i class="fa-solid fa-square-root-variable"></i><span>គណិត</span></button>
                 <button type="button" data-mobile-social-tab="profile"><i class="fa-regular fa-user"></i><span>Profile</span></button>
                 <button type="button" data-mobile-social-tab="notifications"><i class="fa-regular fa-bell"></i><span>ជូនដំណឹង</span><span id="mobile-notification-count" class="community-nav-badge community-hidden"></span></button>
                 <button type="button" data-mobile-social-tab="friends"><i class="fa-solid fa-user-group"></i><span>Friends</span></button>
@@ -156,6 +158,10 @@
         document.querySelectorAll('[data-mobile-social-tab]').forEach((button) => {
             button.addEventListener('click', () => openSocialTab(button.dataset.mobileSocialTab));
         });
+        document.querySelectorAll('[data-mobile-view]').forEach((button) => {
+            button.addEventListener('click', () => window.switchView?.(button.dataset.mobileView));
+        });
+        document.body.classList.add('has-mobile-social-nav');
     }
 
     async function openSocialTab(tab) {
@@ -338,14 +344,6 @@
                         <div class="community-section-heading"><h3>ការជូនដំណឹង</h3><button id="refresh-notifications" class="community-icon-button" type="button" title="ផ្ទុកឡើងវិញ"><i class="fa-solid fa-rotate"></i></button></div>
                         <div id="community-notifications" class="community-list"></div>
                         <div data-social-feedback></div>
-                        <details class="community-create-group">
-                            <summary><i class="fa-solid fa-users-rectangle"></i> បង្កើតគ្រុប</summary>
-                            <form id="community-create-group-form" class="community-stack">
-                                <div class="community-field"><label for="community-group-name">ឈ្មោះគ្រុប</label><input id="community-group-name" maxlength="60" minlength="2" required placeholder="ឧ. មិត្តរៀនគណិតវិទ្យា"></div>
-                                <div class="community-field"><label for="community-group-description">ការពិពណ៌នា</label><textarea id="community-group-description" maxlength="240" placeholder="គ្រុបនេះសម្រាប់..."></textarea></div>
-                                <button class="community-button" type="submit"><i class="fa-solid fa-plus"></i> បង្កើតគ្រុប</button>
-                            </form>
-                        </details>
                     </section>
                     <section class="community-social-view community-hidden" data-social-view="friends">
                         <section class="community-profile-section">
@@ -355,7 +353,12 @@
                         </section>
                         <div id="community-social-lists"></div>
                         <section class="community-profile-section">
-                            <div class="community-section-heading"><h3>គ្រុបរបស់ខ្ញុំ</h3><button id="refresh-groups" class="community-icon-button" type="button" title="ផ្ទុកឡើងវិញ"><i class="fa-solid fa-rotate"></i></button></div>
+                            <div class="community-section-heading"><h3>គ្រុបរបស់ខ្ញុំ</h3><div class="community-section-actions"><button id="refresh-groups" class="community-icon-button" type="button" title="ផ្ទុកឡើងវិញ"><i class="fa-solid fa-rotate"></i></button><button id="toggle-create-group" class="community-button community-button-compact" type="button"><i class="fa-solid fa-plus"></i> បង្កើតគ្រុប</button></div></div>
+                            <form id="community-create-group-form" class="community-create-group-form community-hidden">
+                                <div class="community-field"><label for="community-group-name">ឈ្មោះគ្រុប</label><input id="community-group-name" maxlength="60" minlength="2" required placeholder="ឧ. មិត្តរៀនគណិតវិទ្យា"></div>
+                                <div class="community-field"><label for="community-group-description">ការពិពណ៌នា <span>(មិនចាំបាច់)</span></label><textarea id="community-group-description" maxlength="240" placeholder="គ្រុបនេះសម្រាប់..."></textarea></div>
+                                <div class="community-create-group-actions"><button id="cancel-create-group" class="community-button secondary" type="button">បោះបង់</button><button class="community-button" type="submit"><i class="fa-solid fa-plus"></i> បង្កើតគ្រុប</button></div>
+                            </form>
                             <div id="community-groups" class="community-list"></div>
                         </section>
                         <section id="community-group-detail" class="community-group-detail community-hidden"></section>
@@ -414,6 +417,8 @@
         document.getElementById('refresh-notifications').addEventListener('click', loadNotifications);
         document.getElementById('refresh-groups').addEventListener('click', loadGroups);
         document.getElementById('community-create-group-form').addEventListener('submit', createGroup);
+        document.getElementById('toggle-create-group').addEventListener('click', toggleGroupForm);
+        document.getElementById('cancel-create-group').addEventListener('click', closeGroupForm);
         document.getElementById('community-logout').addEventListener('click', async () => { await getClient().auth.signOut(); closeModal(); });
         activeSocialTab = 'profile';
         updateSocialTabUI();
@@ -571,6 +576,21 @@
         document.querySelectorAll('[data-mobile-social-tab]').forEach((button) => {
             button.classList.toggle('is-active', button.dataset.mobileSocialTab === activeSocialTab);
         });
+        document.querySelectorAll('[data-mobile-view]').forEach((button) => button.classList.remove('is-active'));
+    }
+
+    function toggleGroupForm() {
+        const form = document.getElementById('community-create-group-form');
+        if (!form) return;
+        const opening = form.classList.contains('community-hidden');
+        form.classList.toggle('community-hidden', !opening);
+        document.getElementById('toggle-create-group').setAttribute('aria-expanded', String(opening));
+        if (opening) document.getElementById('community-group-name').focus();
+    }
+
+    function closeGroupForm() {
+        document.getElementById('community-create-group-form')?.classList.add('community-hidden');
+        document.getElementById('toggle-create-group')?.setAttribute('aria-expanded', 'false');
     }
 
     async function loadNotifications() {
@@ -706,7 +726,7 @@
             <span class="community-group-icon"><i class="fa-solid fa-users"></i></span>
             <span class="community-group-copy"><strong>${escape(group.name)}</strong><small>${escape(group.description || 'គ្រុបមិត្តភក្តិ')}</small></span>
             <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-        </button>`).join('') || '<p class="community-empty-state">មិនទាន់មានគ្រុបទេ។ បង្កើតគ្រុបក្នុងផ្ទាំងជូនដំណឹង។</p>';
+        </button>`).join('') || '<p class="community-empty-state">មិនទាន់មានគ្រុបទេ។ ចុច “បង្កើតគ្រុប” ខាងលើដើម្បីចាប់ផ្ដើម។</p>';
         host.querySelectorAll('[data-open-group]').forEach((button) => button.addEventListener('click', () => openGroup(button.dataset.openGroup)));
     }
 
@@ -875,7 +895,7 @@
     function renderAccountButton() {
         const button = document.getElementById('community-account-button');
         if (!button) return;
-        document.body.classList.toggle('has-mobile-social-nav', Boolean(session));
+        document.body.classList.add('has-mobile-social-nav');
         if (session && ownProfile) {
             const avatar = safeImage(ownProfile.avatar_url);
             button.innerHTML = `${avatar ? `<img src="${escape(avatar)}" alt="">` : '<i class="fa-regular fa-user"></i>'}<span class="community-account-label">${escape(ownProfile.display_name)}</span>`;
