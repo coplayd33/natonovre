@@ -15,6 +15,7 @@
     white-space: nowrap;
 }
 #community-account-button img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+.mobile-social-nav { display:none; }
 .community-modal {
     position: fixed;
     inset: 0;
@@ -39,6 +40,56 @@
     font-family: "Kantumruy Pro", sans-serif;
 }
 .community-profile-dialog { width:min(900px,100%); max-height:calc(100vh - 40px); }
+.community-profile-page { display:flex; flex-direction:column; min-height:0; }
+.community-profile-content { min-height:280px; }
+.community-social-view { display:grid; gap:14px; }
+.community-hidden { display:none !important; }
+.community-profile-summary { padding:18px; border:1px solid #e7edf5; border-radius:12px; background:#fff; }
+.community-profile-summary h3 { margin:0 0 6px; color:#172033; font-size:17px; }
+.community-profile-summary p { margin:0; color:#526176; font-size:13px; line-height:1.7; }
+.community-bottom-nav { position:sticky; bottom:0; z-index:2; flex:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; padding:8px 10px max(8px,env(safe-area-inset-bottom)); border-top:1px solid #e8edf4; background:rgba(255,255,255,.97); }
+.community-bottom-nav button { position:relative; min-width:0; min-height:54px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:0; border-radius:10px; background:transparent; color:#64748b; font:600 11px "Kantumruy Pro",sans-serif; cursor:pointer; }
+.community-bottom-nav button i { font-size:17px; }
+.community-bottom-nav button.is-active { color:#2458d8; background:#eef4ff; }
+.community-nav-badge { position:absolute; top:2px; left:calc(50% + 8px); min-width:17px; height:17px; padding:0 4px; border-radius:99px; display:grid; place-items:center; background:#e5484d; color:#fff; font:700 10px "Poppins",sans-serif; }
+.community-section-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.community-section-heading h3 { margin:0; color:#172033; font-size:15px; font-weight:800; }
+.community-icon-button { width:36px; height:36px; flex:none; display:grid; place-items:center; border:1px solid #dfe7f0; border-radius:9px; background:#fff; color:#36506f; cursor:pointer; }
+.community-create-group { overflow:hidden; border:1px solid #dfe7f0; border-radius:12px; background:#fff; }
+.community-create-group summary { display:flex; align-items:center; gap:9px; padding:13px 14px; color:#1e3558; font-size:13px; font-weight:800; cursor:pointer; }
+.community-create-group summary i { color:#2458d8; }
+.community-create-group form { padding:0 14px 14px; }
+.community-empty-state { margin:0; padding:16px 12px; color:#66758a; text-align:center; font-size:13px; line-height:1.7; }
+.community-notification { width:100%; min-width:0; display:flex; align-items:flex-start; gap:10px; padding:13px 10px; border:0; border-bottom:1px solid #edf1f6; background:#fff; color:#27364a; text-align:left; cursor:pointer; }
+.community-notification.is-unread { background:#f3f7ff; }
+.community-notification-avatar { width:40px !important; height:40px !important; border:0 !important; }
+.community-notification-copy { min-width:0; flex:1; display:grid; gap:3px; font-size:13px; line-height:1.55; }
+.community-notification-copy strong { color:#172033; }
+.community-notification-copy time { color:#7b8797; font-size:11px; }
+.community-notification-dot { width:8px; height:8px; flex:none; margin:7px 3px 0; border-radius:50%; background:#2563eb; }
+.community-group-card { width:100%; display:flex; align-items:center; gap:11px; padding:11px; border:1px solid #e7edf5; border-radius:11px; background:#fff; color:#344054; text-align:left; cursor:pointer; }
+.community-group-icon { width:40px; height:40px; flex:none; display:grid; place-items:center; border-radius:11px; background:#edf5ff; color:#2458d8; }
+.community-group-copy { min-width:0; flex:1; display:grid; gap:3px; }
+.community-group-copy strong { color:#172033; font-size:13px; }
+.community-group-copy small { overflow:hidden; color:#66758a; font-size:11px; text-overflow:ellipsis; white-space:nowrap; }
+.community-group-detail { display:flex; flex-direction:column; gap:12px; min-height:280px; padding:14px; border:1px solid #e5ebf3; border-radius:12px; background:#f9fbfe; }
+.community-group-detail-header { display:flex; align-items:center; gap:10px; }
+.community-group-detail-header > div { min-width:0; flex:1; }
+.community-group-detail-header h3 { margin:0; color:#172033; font-size:15px; }
+.community-group-detail-header p { margin:3px 0 0; color:#66758a; font-size:12px; }
+.community-group-members { font-size:12px; color:#526176; }
+.community-group-members summary { cursor:pointer; font-weight:700; }
+.community-group-member-list { display:flex; gap:10px; overflow-x:auto; padding:10px 0 2px; }
+.community-group-member { display:grid; justify-items:center; gap:4px; min-width:54px; color:#526176; font-size:10px; }
+.community-group-member-avatar { width:34px !important; height:34px !important; border:0 !important; }
+.community-group-invite select { min-width:0; flex:1; min-height:40px; padding:8px; border:1px solid #d6e0ec; border-radius:9px; background:#fff; color:#344054; font:13px "Kantumruy Pro",sans-serif; }
+.community-group-messages { min-height:120px; max-height:35vh; overflow-y:auto; display:grid; align-content:start; gap:10px; padding:4px 0; }
+.community-group-message { display:flex; align-items:flex-start; gap:8px; }
+.community-group-message .community-avatar { width:32px; height:32px; border:0; }
+.community-group-message > div { min-width:0; flex:1; padding:8px 10px; border-radius:0 10px 10px 10px; background:#fff; }
+.community-group-message strong { color:#26364d; font-size:11px; }
+.community-group-message p { margin:2px 0; color:#26364d; font-size:13px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
+.community-group-message time { color:#8490a0; font-size:10px; }
 .community-dialog-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 20px; border-bottom:1px solid #e8edf4; }
 .community-dialog-header h2 { margin:0; color:#111827; font-size:19px; }
 .community-dialog-body { padding:20px; }
@@ -169,11 +220,23 @@
 #civ-detail-content .article-copy { color:#27364a; font-size:16px; line-height:2; white-space:pre-line; }
 .community-comment-main { flex:1; min-width:0; }
 @media (max-width:640px) {
+    body.has-mobile-social-nav { padding-bottom:calc(68px + env(safe-area-inset-bottom)); }
+    body.has-mobile-social-nav .mobile-social-nav { position:fixed; inset:auto 0 0; z-index:55; display:flex; justify-content:space-around; gap:4px; padding:5px 8px max(5px,env(safe-area-inset-bottom)); border-top:1px solid rgba(220,228,238,.92); background:rgba(255,255,255,.97); box-shadow:0 -6px 24px rgba(15,23,42,.1); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+    .mobile-social-nav button { position:relative; flex:1; min-width:0; min-height:54px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:0; border-radius:10px; background:transparent; color:#64748b; font:600 10px "Kantumruy Pro",sans-serif; cursor:pointer; }
+    .mobile-social-nav button i { font-size:17px; }
+    .mobile-social-nav button.is-active { color:#2458d8; background:#eef4ff; }
+    body:has(#community-modal.is-open) .mobile-social-nav,
+    body:has(#civ-detail-modal.flex) .mobile-social-nav { display:none; }
     #community-account-button { width:38px; min-width:38px; height:38px; padding:0; }
     #community-account-button .community-account-label { display:none; }
     .community-modal { padding:0; }
     .community-dialog { min-height:100vh; border:0; border-radius:0; background:rgba(255,255,255,.94); }
-    .community-profile-dialog { width:100%; max-height:none; }
+    .community-profile-dialog { width:100%; height:100dvh; max-height:100dvh; display:flex; flex-direction:column; }
+    .community-profile-dialog > #community-modal-body { flex:1; min-height:0; overflow:hidden; padding:0; }
+    .community-profile-page { height:100%; }
+    .community-profile-page > .community-profile-banner { flex:none; }
+    .community-profile-content { flex:1; overflow-y:auto; align-content:start; padding:14px 14px 18px; overscroll-behavior:contain; }
+    .community-bottom-nav { width:100%; }
     .community-dialog-body { padding:16px; }
     .profile-settings-panel { width:100%; }
     #civ-detail-content .article-body { padding:18px 16px 40px; }

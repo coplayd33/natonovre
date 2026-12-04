@@ -182,3 +182,218 @@ drop policy if exists "requesters cancel pending requests" on public.friend_requ
 create policy "requesters cancel pending requests"
     on public.friend_requests for delete to authenticated
     using (requester_id = auth.uid() and status = 'pending');
+
+create table if not exists public.notifications (
+    id uuid primary key default gen_random_uuid(),
+    user_id uuid not null references public.profiles (user_id) on delete cascade,
+    actor_id uuid references public.profiles (user_id) on delete set null,
+    kind text not null check (kind in ('friend_request', 'friend_accepted', 'group_invite', 'group_message')),
+    entity_id uuid,
+    payload jsonb not null default '{}'::jsonb,
+    read_at timestamptz,
+    created_at timestamptz not null default now()
+);
+
+create index if not exists notifications_user_created_idx
+    on public.notifications (user_id, created_at desc);
+
+create table if not exists public.social_groups (
+    id uuid primary key default gen_random_uuid(),
+    name text not null check (char_length(trim(name)) between 2 and 60),
+    description text not null default '' check (char_length(description) <= 240),
+    owner_id uuid not null references public.profiles (user_id) on delete cascade,
+    created_at timestamptz not null default now()
+);
+
+create table if not exists public.social_group_members (
+    group_id uuid not null references public.social_groups (id) on delete cascade,
+    user_id uuid not null references public.profiles (user_id) on delete cascade,
+    role text not null default 'member' check (role in ('owner', 'member')),
+    joined_at timestamptz not null default now(),
+    primary key (group_id, user_id)
+);
+
+create index if not exists social_group_members_user_idx
+    on public.social_group_members (user_id, joined_at desc);
+
+create table if not exists public.social_group_messages (
+    id uuid primary key default gen_random_uuid(),
+    group_id uuid not null references public.social_groups (id) on delete cascade,
+    user_id uuid not null references public.profiles (user_id) on delete cascade,
+    body text not null check (char_length(trim(body)) between 1 and 1500),
+    created_at timestamptz not null default now()
+);
+
+create index if not exists social_group_messages_recent_idx
+    on public.social_group_messages (group_id, created_at desc);
+
+create or replace function public.is_social_group_member(p_group_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+    select exists (
+        select 1 from public.social_group_members
+        where group_id = p_group_id and user_id = auth.uid()
+    )
+$$;
+
+revoke all on function public.is_social_group_member(uuid) from public, anon;
+grant execute on function public.is_social_group_member(uuid) to authenticated;
+
+alter table public.notifications enable row level security;
+alter table public.social_groups enable row level security;
+alter table public.social_group_members enable row level security;
+alter table public.social_group_messages enable row level security;
+
+revoke all on public.notifications, public.social_groups, public.social_group_members, public.social_group_messages from anon, authenticated;
+grant select on public.notifications to authenticated;
+grant update (read_at) on public.notifications to authenticated;
+grant select, insert, update, delete on public.social_groups to authenticated;
+grant select, insert, delete on public.social_group_members to authenticated;
+grant select, insert on public.social_group_messages to authenticated;
+
+drop policy if exists "users read their notifications" on public.notifications;
+create policy "users read their notifications"
+    on public.notifications for select to authenticated
+    using (user_id = auth.uid());
+
+drop policy if exists "users mark their notifications read" on public.notifications;
+create policy "users mark their notifications read"
+    on public.notifications for update to authenticated
+    using (user_id = auth.uid())
+    with check (user_id = auth.uid());
+
+drop policy if exists "users read groups they belong to" on public.social_groups;
+create policy "users read groups they belong to"
+    on public.social_groups for select to authenticated
+    using (owner_id = auth.uid() or public.is_social_group_member(id));
+
+drop policy if exists "users create groups as owner" on public.social_groups;
+create policy "users create groups as owner"
+    on public.social_groups for insert to authenticated
+    with check (owner_id = auth.uid());
+
+drop policy if exists "group owners update their groups" on public.social_groups;
+create policy "group owners update their groups"
+    on public.social_groups for update to authenticated
+    using (owner_id = auth.uid())
+    with check (owner_id = auth.uid());
+
+drop policy if exists "group owners delete their groups" on public.social_groups;
+create policy "group owners delete their groups"
+    on public.social_groups for delete to authenticated
+    using (owner_id = auth.uid());
+
+drop policy if exists "members read group membership" on public.social_group_members;
+create policy "members read group membership"
+    on public.social_group_members for select to authenticated
+    using (public.is_social_group_member(group_id));
+
+drop policy if exists "owners add themselves or friends" on public.social_group_members;
+create policy "owners add themselves or friends"
+    on public.social_group_members for insert to authenticated
+    with check (
+        (
+            user_id = auth.uid()
+            and role = 'owner'
+            and exists (select 1 from public.social_groups g where g.id = group_id and g.owner_id = auth.uid())
+        )
+        or (
+            role = 'member'
+            and exists (select 1 from public.social_groups g where g.id = group_id and g.owner_id = auth.uid())
+            and exists (
+                select 1 from public.friend_requests f
+                where f.status = 'accepted'
+                  and ((f.requester_id = auth.uid() and f.target_id = user_id)
+                    or (f.target_id = auth.uid() and f.requester_id = user_id))
+            )
+        )
+    );
+
+drop policy if exists "users leave groups and owners remove members" on public.social_group_members;
+create policy "users leave groups and owners remove members"
+    on public.social_group_members for delete to authenticated
+    using (
+        user_id = auth.uid()
+        or exists (select 1 from public.social_groups g where g.id = group_id and g.owner_id = auth.uid())
+    );
+
+drop policy if exists "members read group messages" on public.social_group_messages;
+create policy "members read group messages"
+    on public.social_group_messages for select to authenticated
+    using (public.is_social_group_member(group_id));
+
+drop policy if exists "members send group messages as themselves" on public.social_group_messages;
+create policy "members send group messages as themselves"
+    on public.social_group_messages for insert to authenticated
+    with check (user_id = auth.uid() and public.is_social_group_member(group_id));
+
+create or replace function public.notify_friend_request()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+    if tg_op = 'INSERT' and new.status = 'pending' then
+        insert into public.notifications (user_id, actor_id, kind, entity_id, payload)
+        values (new.target_id, new.requester_id, 'friend_request', new.id, '{}'::jsonb);
+    elsif tg_op = 'UPDATE' and old.status = 'pending' and new.status = 'accepted' then
+        insert into public.notifications (user_id, actor_id, kind, entity_id, payload)
+        values (new.requester_id, new.target_id, 'friend_accepted', new.id, '{}'::jsonb);
+    end if;
+    return new;
+end;
+$$;
+
+drop trigger if exists friend_request_notify on public.friend_requests;
+create trigger friend_request_notify
+after insert or update of status on public.friend_requests
+for each row execute function public.notify_friend_request();
+
+create or replace function public.notify_group_member_added()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+    group_name text;
+begin
+    if new.role <> 'owner' and new.user_id <> auth.uid() then
+        select name into group_name from public.social_groups where id = new.group_id;
+        insert into public.notifications (user_id, actor_id, kind, entity_id, payload)
+        values (new.user_id, auth.uid(), 'group_invite', new.group_id, jsonb_build_object('group_name', group_name));
+    end if;
+    return new;
+end;
+$$;
+
+drop trigger if exists social_group_member_notify on public.social_group_members;
+create trigger social_group_member_notify
+after insert on public.social_group_members
+for each row execute function public.notify_group_member_added();
+
+create or replace function public.notify_group_message()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+    insert into public.notifications (user_id, actor_id, kind, entity_id, payload)
+    select m.user_id, new.user_id, 'group_message', new.group_id,
+           jsonb_build_object('message_id', new.id, 'preview', left(new.body, 120))
+    from public.social_group_members m
+    where m.group_id = new.group_id and m.user_id <> new.user_id;
+    return new;
+end;
+$$;
+
+drop trigger if exists social_group_message_notify on public.social_group_messages;
+create trigger social_group_message_notify
+after insert on public.social_group_messages
+for each row execute function public.notify_group_message();

@@ -6,6 +6,9 @@
     let modalBody = null;
     let avatarPreviewUrl = null;
     let activeCommentArticleKey = null;
+    let activeSocialTab = 'profile';
+    let activeGroupId = null;
+    let pendingSocialTab = null;
     const avatarBucket = 'profile-avatars';
     const avatarTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']);
     const maxAvatarSize = 5 * 1024 * 1024;
@@ -141,6 +144,30 @@
         actions.insertBefore(button, soundButton || null);
     }
 
+    function ensureMobileSocialNav() {
+        if (document.getElementById('mobile-social-nav')) return;
+        document.body.insertAdjacentHTML('beforeend', `
+            <nav id="mobile-social-nav" class="mobile-social-nav" aria-label="ម៉ឺនុយសហគមន៍">
+                <button type="button" data-mobile-social-tab="profile"><i class="fa-regular fa-user"></i><span>Profile</span></button>
+                <button type="button" data-mobile-social-tab="notifications"><i class="fa-regular fa-bell"></i><span>ជូនដំណឹង</span><span id="mobile-notification-count" class="community-nav-badge community-hidden"></span></button>
+                <button type="button" data-mobile-social-tab="friends"><i class="fa-solid fa-user-group"></i><span>Friends</span></button>
+            </nav>
+        `);
+        document.querySelectorAll('[data-mobile-social-tab]').forEach((button) => {
+            button.addEventListener('click', () => openSocialTab(button.dataset.mobileSocialTab));
+        });
+    }
+
+    async function openSocialTab(tab) {
+        if (!session) {
+            pendingSocialTab = tab;
+            renderSignedOut();
+            return;
+        }
+        await renderOwnProfile();
+        switchSocialTab(tab);
+    }
+
     function showModal(title, variant = '') {
         ensureModal();
         document.getElementById('community-modal-title').textContent = title;
@@ -158,6 +185,7 @@
         closeProfileSettings();
         modal.classList.remove('is-open');
         modal.setAttribute('aria-hidden', 'true');
+        document.querySelectorAll('[data-mobile-social-tab]').forEach((button) => button.classList.remove('is-active'));
         if (!document.getElementById('civ-detail-modal')?.classList.contains('flex')) {
             document.body.classList.remove('overflow-hidden');
         }
@@ -299,14 +327,46 @@
                     <p class="community-bio">${escape(p.bio || 'មិនទាន់មានព័ត៌មានណែនាំ។')}</p>
                 </div>
                 <div class="community-dialog-body community-profile-content">
-                    <section class="community-profile-section">
-                        <h3 class="community-section-title">ស្វែងរកមិត្តដោយ Username</h3>
-                        <form id="community-find-friend" class="community-row"><input id="friend-username" aria-label="Username មិត្ត" placeholder="ឧ. sokha_01"><button class="community-button" type="submit"><i class="fa-solid fa-magnifying-glass"></i> ស្វែងរក</button></form>
-                        <div id="friend-search-result"></div>
+                    <section class="community-social-view" data-social-view="profile">
+                        <div class="community-profile-summary">
+                            <h3>សួស្តី ${escape(p.display_name)}</h3>
+                            <p>${escape(p.bio || 'បន្ថែមព័ត៌មានអំពីខ្លួនអ្នកក្នុងការកំណត់ Profile។')}</p>
+                        </div>
+                        <button id="community-logout" class="community-button danger" type="button"><i class="fa-solid fa-arrow-right-from-bracket"></i> ចាកចេញ</button>
                     </section>
-                    <div id="community-social-lists"></div>
-                    <button id="community-logout" class="community-button danger" type="button"><i class="fa-solid fa-arrow-right-from-bracket"></i> ចាកចេញ</button>
+                    <section class="community-social-view community-hidden" data-social-view="notifications">
+                        <div class="community-section-heading"><h3>ការជូនដំណឹង</h3><button id="refresh-notifications" class="community-icon-button" type="button" title="ផ្ទុកឡើងវិញ"><i class="fa-solid fa-rotate"></i></button></div>
+                        <div id="community-notifications" class="community-list"></div>
+                        <div data-social-feedback></div>
+                        <details class="community-create-group">
+                            <summary><i class="fa-solid fa-users-rectangle"></i> បង្កើតគ្រុប</summary>
+                            <form id="community-create-group-form" class="community-stack">
+                                <div class="community-field"><label for="community-group-name">ឈ្មោះគ្រុប</label><input id="community-group-name" maxlength="60" minlength="2" required placeholder="ឧ. មិត្តរៀនគណិតវិទ្យា"></div>
+                                <div class="community-field"><label for="community-group-description">ការពិពណ៌នា</label><textarea id="community-group-description" maxlength="240" placeholder="គ្រុបនេះសម្រាប់..."></textarea></div>
+                                <button class="community-button" type="submit"><i class="fa-solid fa-plus"></i> បង្កើតគ្រុប</button>
+                            </form>
+                        </details>
+                    </section>
+                    <section class="community-social-view community-hidden" data-social-view="friends">
+                        <section class="community-profile-section">
+                            <h3 class="community-section-title">ស្វែងរកមិត្តដោយ Username</h3>
+                            <form id="community-find-friend" class="community-row"><input id="friend-username" aria-label="Username មិត្ត" placeholder="ឧ. sokha_01"><button class="community-button" type="submit"><i class="fa-solid fa-magnifying-glass"></i> ស្វែងរក</button></form>
+                            <div id="friend-search-result"></div>
+                        </section>
+                        <div id="community-social-lists"></div>
+                        <section class="community-profile-section">
+                            <div class="community-section-heading"><h3>គ្រុបរបស់ខ្ញុំ</h3><button id="refresh-groups" class="community-icon-button" type="button" title="ផ្ទុកឡើងវិញ"><i class="fa-solid fa-rotate"></i></button></div>
+                            <div id="community-groups" class="community-list"></div>
+                        </section>
+                        <section id="community-group-detail" class="community-group-detail community-hidden"></section>
+                        <div data-social-feedback></div>
+                    </section>
                 </div>
+                <nav class="community-bottom-nav" aria-label="ម៉ឺនុយសហគមន៍">
+                    <button type="button" data-social-tab="profile" class="is-active"><i class="fa-regular fa-user"></i><span>Profile</span></button>
+                    <button type="button" data-social-tab="notifications"><i class="fa-regular fa-bell"></i><span>ជូនដំណឹង</span><span id="community-notification-count" class="community-nav-badge community-hidden"></span></button>
+                    <button type="button" data-social-tab="friends"><i class="fa-solid fa-user-group"></i><span>Friends</span></button>
+                </nav>
             </div>
         `;
         const settingsBody = document.getElementById('profile-settings-body');
@@ -348,7 +408,17 @@
         });
         document.getElementById('community-profile-form').addEventListener('submit', saveOwnProfile);
         document.getElementById('community-find-friend').addEventListener('submit', findFriend);
+        document.querySelectorAll('[data-social-tab]').forEach((button) => {
+            button.addEventListener('click', () => switchSocialTab(button.dataset.socialTab));
+        });
+        document.getElementById('refresh-notifications').addEventListener('click', loadNotifications);
+        document.getElementById('refresh-groups').addEventListener('click', loadGroups);
+        document.getElementById('community-create-group-form').addEventListener('submit', createGroup);
         document.getElementById('community-logout').addEventListener('click', async () => { await getClient().auth.signOut(); closeModal(); });
+        activeSocialTab = 'profile';
+        updateSocialTabUI();
+        loadNotifications();
+        loadGroups();
     }
 
     function previewAvatarFile(event) {
@@ -381,14 +451,28 @@
         if (avatarUrl && !safeImage(avatarUrl) && !avatarFile) return setFeedback('រូប Profile ត្រូវប្រើលីង HTTPS ត្រឹមត្រូវ។', 'error');
         let uploadedAvatarPath = null;
         const db = getClient();
+        const saveButton = document.querySelector('#community-profile-form button[type="submit"]');
+        if (saveButton) saveButton.disabled = true;
         if (avatarFile) {
             const extension = ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/avif':'avif'})[avatarFile.type];
-            uploadedAvatarPath = `${session.user.id}/${crypto.randomUUID()}.${extension}`;
+            const fileId = window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+            uploadedAvatarPath = `${session.user.id}/${fileId}.${extension}`;
+            setFeedback('កំពុងអាប់ឡូតរូប Profile…');
             const { error: uploadError } = await db.storage.from(avatarBucket).upload(uploadedAvatarPath, avatarFile, {
                 contentType: avatarFile.type,
                 upsert: false
             });
-            if (uploadError) return setFeedback(`អាប់ឡូតរូបមិនបាន៖ ${uploadError.message}`, 'error');
+            if (uploadError) {
+                if (saveButton) saveButton.disabled = false;
+                const message = `${uploadError.message || ''} ${uploadError.statusCode || ''}`.toLowerCase();
+                if (message.includes('bucket') || message.includes('not found')) {
+                    return setFeedback('មិនទាន់បង្កើត profile-avatars bucket ទេ។ សូម run supabase/storage_setup.sql ក្នុង Supabase SQL Editor។', 'error');
+                }
+                if (message.includes('row-level') || message.includes('permission') || message.includes('unauthorized')) {
+                    return setFeedback('Storage មិនអនុញ្ញាតឲ្យអាប់ឡូត។ សូម run supabase/storage_setup.sql ម្ដងទៀត ដើម្បីដាក់ policies។', 'error');
+                }
+                return setFeedback(`អាប់ឡូតរូបមិនបាន៖ ${uploadError.message}`, 'error');
+            }
             avatarUrl = db.storage.from(avatarBucket).getPublicUrl(uploadedAvatarPath).data.publicUrl;
         }
         const profile = {
@@ -400,6 +484,7 @@
             profile_background: profileBackground(document.getElementById('profile-background').value)
         };
         const { error } = await db.from('profiles').upsert(profile, { onConflict: 'user_id' });
+        if (saveButton) saveButton.disabled = false;
         if (error) {
             if (uploadedAvatarPath) await db.storage.from(avatarBucket).remove([uploadedAvatarPath]);
             return setFeedback(error.message.includes('username') ? 'Username នេះប្រហែលមានអ្នកប្រើហើយ ឬទម្រង់មិនត្រឹមត្រូវ។' : error.message, 'error');
@@ -466,6 +551,250 @@
         host.querySelectorAll('[data-open-profile]').forEach(button => button.addEventListener('click', () => openProfile(button.dataset.openProfile)));
     }
 
+    function switchSocialTab(tab) {
+        activeSocialTab = ['profile', 'notifications', 'friends'].includes(tab) ? tab : 'profile';
+        updateSocialTabUI();
+        if (activeSocialTab === 'notifications') loadNotifications();
+        if (activeSocialTab === 'friends') {
+            renderSocialLists();
+            loadGroups();
+        }
+    }
+
+    function updateSocialTabUI() {
+        document.querySelectorAll('[data-social-view]').forEach((view) => {
+            view.classList.toggle('community-hidden', view.dataset.socialView !== activeSocialTab);
+        });
+        document.querySelectorAll('[data-social-tab]').forEach((button) => {
+            button.classList.toggle('is-active', button.dataset.socialTab === activeSocialTab);
+        });
+        document.querySelectorAll('[data-mobile-social-tab]').forEach((button) => {
+            button.classList.toggle('is-active', button.dataset.mobileSocialTab === activeSocialTab);
+        });
+    }
+
+    async function loadNotifications() {
+        const host = document.getElementById('community-notifications');
+        if (!host || !session) return;
+        host.innerHTML = '<p class="community-username">កំពុងផ្ទុកការជូនដំណឹង…</p>';
+        const { data: notifications, error } = await getClient().from('notifications')
+            .select('id,actor_id,kind,entity_id,payload,read_at,created_at')
+            .eq('user_id', session.user.id)
+            .order('created_at', { ascending: false })
+            .limit(50);
+        if (error) {
+            host.innerHTML = statusMarkup('សូមដំណើរការ supabase/community.sql កំណែថ្មី ដើម្បីបើក Notifications និង Groups។', 'error');
+            return;
+        }
+        const rows = notifications || [];
+        const unreadCount = rows.filter((row) => !row.read_at).length;
+        const badge = document.getElementById('community-notification-count');
+        [badge, document.getElementById('mobile-notification-count')].filter(Boolean).forEach((item) => {
+            item.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+            item.classList.toggle('community-hidden', unreadCount === 0);
+        });
+        const actorIds = [...new Set(rows.map((row) => row.actor_id).filter(Boolean))];
+        let actors = [];
+        if (actorIds.length) {
+            const { data } = await getClient().from('profiles')
+                .select('user_id,username,display_name,avatar_url,profile_background')
+                .in('user_id', actorIds);
+            actors = data || [];
+        }
+        const actorById = new Map(actors.map((profile) => [profile.user_id, profile]));
+        const messages = {
+            friend_request: 'បានផ្ញើសំណើមិត្តភក្តិមកអ្នក',
+            friend_accepted: 'បានទទួលយកសំណើមិត្តភក្តិរបស់អ្នក',
+            group_invite: `បានបន្ថែមអ្នកទៅក្នុងគ្រុប ${rows.find((item) => item.kind === 'group_invite')?.payload?.group_name || ''}`,
+            group_message: 'មានសារថ្មីក្នុងគ្រុប'
+        };
+        host.innerHTML = rows.map((row) => {
+            const actor = actorById.get(row.actor_id);
+            const text = row.kind === 'group_invite'
+                ? `បានបន្ថែមអ្នកទៅក្នុងគ្រុប ${row.payload?.group_name || ''}`
+                : row.kind === 'group_message'
+                    ? `បានផ្ញើសារក្នុងគ្រុប${row.payload?.preview ? `៖ ${row.payload.preview}` : ''}`
+                    : messages[row.kind] || 'សកម្មភាពថ្មី';
+            return `<button type="button" class="community-notification ${row.read_at ? '' : 'is-unread'}" data-notification-id="${escape(row.id)}" data-kind="${escape(row.kind)}" data-entity-id="${escape(row.entity_id || '')}" data-actor-id="${escape(row.actor_id || '')}">
+                ${profileImage(actor, 'community-notification-avatar')}
+                <span class="community-notification-copy"><strong>${escape(actor?.display_name || 'Nato Novex')}</strong><span>${escape(text)}</span><time>${escape(new Intl.DateTimeFormat('km-KH', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(row.created_at)))}</time></span>
+                ${row.read_at ? '' : '<span class="community-notification-dot" aria-label="មិនទាន់អាន"></span>'}
+            </button>`;
+        }).join('') || '<p class="community-empty-state">មិនទាន់មានការជូនដំណឹងទេ។</p>';
+        host.querySelectorAll('[data-notification-id]').forEach((button) => {
+            button.addEventListener('click', () => activateNotification(button));
+        });
+    }
+
+    async function activateNotification(button) {
+        const notificationId = button.dataset.notificationId;
+        const kind = button.dataset.kind;
+        const entityId = button.dataset.entityId;
+        const actorId = button.dataset.actorId;
+        if (button.classList.contains('is-unread')) {
+            await getClient().from('notifications').update({ read_at: new Date().toISOString() })
+                .eq('id', notificationId).eq('user_id', session.user.id);
+            loadNotifications();
+        }
+        if (kind === 'group_invite' || kind === 'group_message') {
+            switchSocialTab('friends');
+            return openGroup(entityId);
+        }
+        if (kind === 'friend_request') {
+            switchSocialTab('friends');
+            await renderSocialLists();
+        }
+        loadNotifications();
+        if (actorId) openProfile(actorId);
+    }
+
+    async function createGroup(event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const submit = form.querySelector('button[type="submit"]');
+        const name = document.getElementById('community-group-name').value.trim();
+        const description = document.getElementById('community-group-description').value.trim();
+        submit.disabled = true;
+        const { data: group, error: groupError } = await getClient().from('social_groups')
+            .insert({ name, description, owner_id: session.user.id })
+            .select('id').single();
+        if (groupError) {
+            submit.disabled = false;
+            return setSocialFeedback('មិនអាចបង្កើតគ្រុបបានទេ។ សូមដំណើរការ community.sql កំណែថ្មីក្នុង Supabase។', 'error');
+        }
+        const { error: memberError } = await getClient().from('social_group_members')
+            .insert({ group_id: group.id, user_id: session.user.id, role: 'owner' });
+        submit.disabled = false;
+        if (memberError) {
+            await getClient().from('social_groups').delete().eq('id', group.id);
+            return setSocialFeedback(memberError.message, 'error');
+        }
+        form.reset();
+        await loadGroups();
+        switchSocialTab('friends');
+        setSocialFeedback('បានបង្កើតគ្រុបរួចរាល់។', 'success');
+        openGroup(group.id);
+    }
+
+    function setSocialFeedback(text, type = '') {
+        const target = document.querySelector(`[data-social-view="${activeSocialTab}"] [data-social-feedback]`);
+        if (target) target.innerHTML = statusMarkup(text, type);
+    }
+
+    async function loadGroups() {
+        const host = document.getElementById('community-groups');
+        if (!host || !session) return;
+        const { data: memberships, error } = await getClient().from('social_group_members')
+            .select('group_id,role,joined_at')
+            .eq('user_id', session.user.id)
+            .order('joined_at', { ascending: false });
+        if (error) {
+            host.innerHTML = statusMarkup('សូមដំណើរការ community.sql កំណែថ្មី ដើម្បីបើក Groups។', 'error');
+            return;
+        }
+        const ids = (memberships || []).map((membership) => membership.group_id);
+        let groups = [];
+        if (ids.length) {
+            const result = await getClient().from('social_groups').select('id,name,description,owner_id,created_at').in('id', ids);
+            if (result.error) {
+                host.innerHTML = statusMarkup(result.error.message, 'error');
+                return;
+            }
+            groups = result.data || [];
+        }
+        host.innerHTML = groups.map((group) => `<button type="button" class="community-group-card" data-open-group="${escape(group.id)}">
+            <span class="community-group-icon"><i class="fa-solid fa-users"></i></span>
+            <span class="community-group-copy"><strong>${escape(group.name)}</strong><small>${escape(group.description || 'គ្រុបមិត្តភក្តិ')}</small></span>
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>`).join('') || '<p class="community-empty-state">មិនទាន់មានគ្រុបទេ។ បង្កើតគ្រុបក្នុងផ្ទាំងជូនដំណឹង។</p>';
+        host.querySelectorAll('[data-open-group]').forEach((button) => button.addEventListener('click', () => openGroup(button.dataset.openGroup)));
+    }
+
+    async function openGroup(groupId) {
+        activeGroupId = groupId;
+        switchSocialTab('friends');
+        const panel = document.getElementById('community-group-detail');
+        if (!panel) return;
+        panel.classList.remove('community-hidden');
+        panel.innerHTML = '<p class="community-username">កំពុងបើកគ្រុប…</p>';
+        const db = getClient();
+        const [groupResult, membersResult, messagesResult] = await Promise.all([
+            db.from('social_groups').select('id,name,description,owner_id').eq('id', groupId).single(),
+            db.from('social_group_members').select('user_id,role').eq('group_id', groupId),
+            db.from('social_group_messages').select('id,user_id,body,created_at').eq('group_id', groupId).order('created_at', { ascending: true }).limit(100)
+        ]);
+        if (groupResult.error || membersResult.error || messagesResult.error) {
+            panel.innerHTML = statusMarkup((groupResult.error || membersResult.error || messagesResult.error).message, 'error');
+            return;
+        }
+        const memberIds = [...new Set((membersResult.data || []).map((member) => member.user_id))];
+        const { data: profiles } = memberIds.length
+            ? await db.from('profiles').select('user_id,username,display_name,avatar_url,profile_background').in('user_id', memberIds)
+            : { data: [] };
+        const profileById = new Map((profiles || []).map((profile) => [profile.user_id, profile]));
+        const messages = (messagesResult.data || []).map((message) => {
+            const author = profileById.get(message.user_id);
+            return `<article class="community-group-message">${profileImage(author)}<div><strong>${escape(author?.display_name || 'សមាជិក')}</strong><p>${escape(message.body)}</p><time>${escape(new Intl.DateTimeFormat('km-KH', { timeStyle: 'short' }).format(new Date(message.created_at)))}</time></div></article>`;
+        }).join('') || '<p class="community-empty-state">ចាប់ផ្តើមសន្ទនាក្នុងគ្រុបនេះ។</p>';
+        const members = (membersResult.data || []).map((member) => {
+            const profile = profileById.get(member.user_id);
+            return `<span class="community-group-member">${profileImage(profile, 'community-group-member-avatar')}<span>${escape(profile?.display_name || 'សមាជិក')}</span></span>`;
+        }).join('');
+        const { data: acceptedRelations } = await db.from('friend_requests')
+            .select('requester_id,target_id')
+            .or(`requester_id.eq.${session.user.id},target_id.eq.${session.user.id}`)
+            .eq('status', 'accepted');
+        const friendIds = [...new Set((acceptedRelations || [])
+            .map((row) => row.requester_id === session.user.id ? row.target_id : row.requester_id)
+            .filter((id) => !memberIds.includes(id)))];
+        const { data: friends } = friendIds.length
+            ? await db.from('profiles').select('user_id,username,display_name').in('user_id', friendIds)
+            : { data: [] };
+        panel.innerHTML = `
+            <header class="community-group-detail-header">
+                <button id="close-group-detail" class="community-icon-button" type="button" aria-label="ត្រឡប់ទៅបញ្ជីគ្រុប"><i class="fa-solid fa-arrow-left"></i></button>
+                <div><h3>${escape(groupResult.data.name)}</h3><p>${escape(groupResult.data.description || '')}</p></div>
+                <button id="refresh-group-detail" class="community-icon-button" type="button" aria-label="ផ្ទុកសារឡើងវិញ"><i class="fa-solid fa-rotate"></i></button>
+            </header>
+            <details class="community-group-members"><summary>សមាជិក (${memberIds.length})</summary><div class="community-group-member-list">${members}</div></details>
+            ${groupResult.data.owner_id === session.user.id && friends?.length ? `<form id="community-group-invite-form" class="community-row community-group-invite"><select id="community-group-friend" aria-label="ជ្រើសមិត្តដើម្បីអញ្ជើញ"><option value="">អញ្ជើញមិត្ត...</option>${friends.map((friend) => `<option value="${escape(friend.user_id)}">${escape(friend.display_name)} (@${escape(friend.username)})</option>`).join('')}</select><button class="community-button" type="submit"><i class="fa-solid fa-user-plus"></i></button></form>` : ''}
+            <div class="community-group-messages">${messages}</div>
+            <form id="community-group-message-form" class="community-comment-form"><textarea id="community-group-message" maxlength="1500" required placeholder="សរសេរសារក្នុងគ្រុប..."></textarea><button class="community-button" type="submit" aria-label="ផ្ញើសារ"><i class="fa-solid fa-paper-plane"></i></button></form>
+            <div id="community-group-feedback"></div>
+        `;
+        document.getElementById('close-group-detail').addEventListener('click', () => { activeGroupId = null; panel.classList.add('community-hidden'); });
+        document.getElementById('refresh-group-detail').addEventListener('click', () => openGroup(activeGroupId));
+        document.getElementById('community-group-invite-form')?.addEventListener('submit', inviteGroupFriend);
+        document.getElementById('community-group-message-form').addEventListener('submit', sendGroupMessage);
+        panel.querySelectorAll('.community-group-message [data-profile-id]').forEach((button) => button.addEventListener('click', () => openProfile(button.dataset.profileId)));
+    }
+
+    async function inviteGroupFriend(event) {
+        event.preventDefault();
+        const userId = document.getElementById('community-group-friend').value;
+        if (!userId || !activeGroupId) return;
+        const { error } = await getClient().from('social_group_members').insert({ group_id: activeGroupId, user_id: userId, role: 'member' });
+        if (error) return setSocialFeedback(error.message, 'error');
+        await openGroup(activeGroupId);
+        setSocialFeedback('បានអញ្ជើញមិត្តចូលគ្រុប។', 'success');
+    }
+
+    async function sendGroupMessage(event) {
+        event.preventDefault();
+        const input = document.getElementById('community-group-message');
+        const body = input.value.trim();
+        if (!body || !activeGroupId) return;
+        const { error } = await getClient().from('social_group_messages').insert({ group_id: activeGroupId, user_id: session.user.id, body });
+        if (error) {
+            const feedback = document.getElementById('community-group-feedback');
+            if (feedback) feedback.innerHTML = statusMarkup(error.message, 'error');
+            return;
+        }
+        await openGroup(activeGroupId);
+        const messages = document.querySelector('.community-group-messages');
+        messages?.scrollTo({ top: messages.scrollHeight, behavior: 'smooth' });
+    }
+
     async function sendFriendRequest(targetId) {
         const { error } = await getClient().from('friend_requests').insert({ requester_id: session.user.id, target_id: targetId });
         if (error) return setFeedback(error.message.includes('duplicate') ? 'បានផ្ញើសំណើនេះរួចហើយ។' : error.message, 'error');
@@ -477,6 +806,7 @@
         if (error) return setFeedback(error.message, 'error');
         if (returnTo) return openProfile(returnTo);
         await renderSocialLists();
+        await loadNotifications();
     }
 
     async function openArticleComments(articleKey) {
@@ -545,6 +875,7 @@
     function renderAccountButton() {
         const button = document.getElementById('community-account-button');
         if (!button) return;
+        document.body.classList.toggle('has-mobile-social-nav', Boolean(session));
         if (session && ownProfile) {
             const avatar = safeImage(ownProfile.avatar_url);
             button.innerHTML = `${avatar ? `<img src="${escape(avatar)}" alt="">` : '<i class="fa-regular fa-user"></i>'}<span class="community-account-label">${escape(ownProfile.display_name)}</span>`;
@@ -563,6 +894,7 @@
     function initializeCommunity() {
         ensureModal();
         ensureAccountButton();
+        ensureMobileSocialNav();
         const db = getClient();
         if (!db) return;
         db.auth.getSession().then(({ data }) => {
@@ -578,7 +910,14 @@
                 if (activeCommentArticleKey && document.getElementById('article-comments-drawer')?.classList.contains('is-open')) {
                     openArticleComments(activeCommentArticleKey);
                 }
-                if (document.getElementById('community-profile-form') && session) await renderOwnProfile();
+                if (session && pendingSocialTab) {
+                    const targetTab = pendingSocialTab;
+                    pendingSocialTab = null;
+                    await renderOwnProfile();
+                    switchSocialTab(targetTab);
+                } else if (document.getElementById('community-profile-form') && session) {
+                    await renderOwnProfile();
+                }
             }, 0);
         });
     }
