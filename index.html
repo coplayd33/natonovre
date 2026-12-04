@@ -162,6 +162,25 @@
             border-top: 1px solid rgba(255, 255, 255, 0.25);
         }
 
+        .site-nav-button {
+            height: 40px;
+            min-width: 40px;
+            padding: 0 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            white-space: nowrap;
+        }
+
+        .site-nav-icon { width: 16px; flex: none; text-align: center; }
+        .site-star-count { min-height: 40px; }
+
+        @media (max-width: 639px) {
+            .site-nav-button { width: 38px; min-width: 38px; height: 38px; padding: 0; }
+            .site-star-count { min-height: 38px; }
+        }
+
         .btn-xd:active:not(:disabled) {
             transform: translateY(3px);
         }
@@ -439,35 +458,35 @@
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <!-- Star Balance Pill -->
                 <div onclick="switchView('quiz')" title="ផ្កាយសន្សំរបស់អ្នក"
-                    class="cursor-pointer flex items-center gap-1 bg-amber-500/15 border border-amber-400/30 px-2.5 py-1.5 rounded-xl text-amber-300 font-display font-bold text-xs sm:text-sm">
+                    class="site-star-count cursor-pointer flex items-center gap-1 bg-amber-500/15 border border-amber-400/30 px-2.5 py-1.5 rounded-xl text-amber-300 font-display font-bold text-xs sm:text-sm">
                     <i class="fa-solid fa-star text-amber-400 text-xs"></i>
                     <span id="header-star-count">0</span>
                 </div>
 
                 <!-- Home Button -->
                 <button id="nav-home-btn" onclick="switchView('home')" title="ទំព័រដើម"
-                    class="btn-xd btn-xd-primary px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl font-semibold text-xs text-white flex items-center gap-1.5">
-                    <i class="fa-solid fa-house"></i>
+                    class="btn-xd btn-xd-primary site-nav-button rounded-xl font-semibold text-xs text-white">
+                    <i class="site-nav-icon fa-solid fa-house"></i>
                     <span class="hidden sm:inline">ទំព័រដើម</span>
                 </button>
 
                 <!-- Math Quick Button -->
                 <button id="nav-math-btn" onclick="switchView('math')" title="លំហាត់គណិតវិទ្យា"
-                    class="btn-xd btn-xd-dark px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl font-semibold text-xs text-cyan-300 flex items-center gap-1.5">
-                    <i class="fa-solid fa-square-root-variable"></i>
+                    class="btn-xd btn-xd-dark site-nav-button rounded-xl font-semibold text-xs text-cyan-300">
+                    <i class="site-nav-icon fa-solid fa-square-root-variable"></i>
                     <span class="hidden sm:inline">គណិតវិទ្យា</span>
                 </button>
 
                 <!-- Civilization Quick Button -->
                 <button id="nav-civ-btn" onclick="switchView('civilization')" title="អរិយធម៌ខ្មែរ"
-                    class="btn-xd btn-xd-dark px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl font-semibold text-xs text-amber-300 flex items-center gap-1.5">
-                    <i class="fa-solid fa-gopuram"></i>
+                    class="btn-xd btn-xd-dark site-nav-button rounded-xl font-semibold text-xs text-amber-300">
+                    <i class="site-nav-icon fa-solid fa-landmark"></i>
                     <span class="hidden sm:inline">អរិយធម៌</span>
                 </button>
 
                 <!-- Sound Toggle Button -->
                 <button id="sound-toggle-btn" onclick="toggleSound()" title="បិទ/បើកសំឡេង"
-                    class="btn-xd btn-xd-dark w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-cyan-400">
+                    class="btn-xd btn-xd-dark site-nav-button rounded-xl text-cyan-400">
                     <i id="sound-icon" class="fa-solid fa-volume-high text-xs sm:text-sm"></i>
                 </button>
             </div>
@@ -1969,9 +1988,9 @@
             const navMath = document.getElementById('nav-math-btn');
             const navCiv = document.getElementById('nav-civ-btn');
 
-            if (navHome) navHome.className = `btn-xd ${viewName === 'home' ? 'btn-xd-primary text-white' : 'btn-xd-dark text-slate-200'} px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl font-semibold text-xs flex items-center gap-1.5`;
-            if (navMath) navMath.className = `btn-xd ${viewName === 'math' ? 'btn-xd-cyan text-white' : 'btn-xd-dark text-cyan-300'} px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl font-semibold text-xs flex items-center gap-1.5`;
-            if (navCiv) navCiv.className = `btn-xd ${viewName === 'civilization' ? 'btn-xd-amber text-white' : 'btn-xd-dark text-amber-300'} px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl font-semibold text-xs flex items-center gap-1.5`;
+            if (navHome) navHome.className = `btn-xd site-nav-button ${viewName === 'home' ? 'btn-xd-primary text-white' : 'btn-xd-dark text-slate-200'} rounded-xl font-semibold text-xs`;
+            if (navMath) navMath.className = `btn-xd site-nav-button ${viewName === 'math' ? 'btn-xd-cyan text-white' : 'btn-xd-dark text-cyan-300'} rounded-xl font-semibold text-xs`;
+            if (navCiv) navCiv.className = `btn-xd site-nav-button ${viewName === 'civilization' ? 'btn-xd-amber text-white' : 'btn-xd-dark text-amber-300'} rounded-xl font-semibold text-xs`;
 
             if (viewName === 'quiz') {
                 initQuizSession();

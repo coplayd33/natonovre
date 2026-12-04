@@ -5,7 +5,7 @@ This folder is the separate admin/contributor site intended for `admin.rokika.sh
 ## Setup
 
 1. Create a Supabase project and run `supabase/schema.sql` in the SQL Editor.
-2. Run `supabase/storage_setup.sql` after `schema.sql` to create the public `civilization-images` bucket. Public visitors can read images; only owner/admin accounts can upload, update, or delete them. The portal accepts JPEG, PNG, WebP, GIF, and AVIF images up to 10 MB each.
+2. Run `supabase/storage_setup.sql` after `schema.sql` to create the public `civilization-images` and `profile-avatars` buckets. Public visitors can read images; only owner/admin accounts can manage civilization images, while signed-in users can manage files in their own profile-avatar folder. Civilization images are limited to 10 MB and profile avatars to 5 MB each.
 3. In Authentication, create the owner account and invite contributor accounts. Public sign-up is intentionally not exposed in this portal.
 4. Add the owner role in SQL Editor, replacing the email:
 

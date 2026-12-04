@@ -4,12 +4,17 @@
     let session = null;
     let ownProfile = null;
     let modalBody = null;
+    let avatarPreviewUrl = null;
+    const avatarBucket = 'profile-avatars';
+    const avatarTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']);
+    const maxAvatarSize = 5 * 1024 * 1024;
 
     const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     })[char]);
     const safeImage = (value) => {
         const url = String(value || '').trim();
+        if (!url) return '';
         if (/^data:image\/(?:png|jpeg|gif|webp);base64,[a-z0-9+/]+=*$/i.test(url)) return url;
         try {
             const parsed = new URL(url, location.href);
@@ -72,7 +77,8 @@
         const button = document.createElement('button');
         button.id = 'community-account-button';
         button.type = 'button';
-        button.innerHTML = '<i class="fa-regular fa-user" aria-hidden="true"></i><span class="community-account-label">ចូលគណនី</span>';
+        button.className = 'site-nav-button';
+        button.innerHTML = '<i class="site-nav-icon fa-regular fa-user" aria-hidden="true"></i><span class="community-account-label">ចូលគណនី</span>';
         button.addEventListener('click', () => openProfile(session?.user?.id || null));
         const soundButton = document.getElementById('sound-toggle-btn');
         actions.insertBefore(button, soundButton || null);
@@ -203,6 +209,8 @@
 
     function renderOwnProfileForm() {
         const p = ownProfile;
+        if (avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl);
+        avatarPreviewUrl = null;
         modalBody.innerHTML = `
             <div class="community-profile-banner community-bg-${profileBackground(p.profile_background)}">
                 <div class="community-row">${profileImage(p)}<div><div class="community-person-name">${escape(p.display_name)}</div><div class="community-username">@${escape(p.username)}</div></div></div>
@@ -211,7 +219,11 @@
                 <form id="community-profile-form" class="community-stack">
                     <div class="community-field"><label for="profile-name">ឈ្មោះបង្ហាញ</label><input id="profile-name" maxlength="60" required value="${escape(p.display_name)}"></div>
                     <div class="community-field"><label for="profile-username">Username</label><input id="profile-username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required value="${escape(p.username)}"><small>ប្រើតែអក្សរ អក្សរលេខ និង _</small></div>
-                    <div class="community-field"><label for="profile-avatar">លីងរូប Profile</label><input id="profile-avatar" type="url" placeholder="https://..." value="${escape(p.avatar_url || '')}"></div>
+                    <div class="community-avatar-upload">
+                        <img id="profile-avatar-preview" src="${escape(safeImage(p.avatar_url))}" alt="រូប Profile" onerror="this.hidden=true" ${safeImage(p.avatar_url) ? '' : 'hidden'}>
+                        <div class="community-field"><label for="profile-avatar-file">អាប់ឡូតរូប Profile</label><input id="profile-avatar-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif"><small>JPG, PNG, WebP, GIF ឬ AVIF, មិនលើស 5 MB</small></div>
+                    </div>
+                    <div class="community-field"><label for="profile-avatar">ឬដាក់លីងរូប Profile</label><input id="profile-avatar" type="url" placeholder="https://..." value="${escape(p.avatar_url || '')}"></div>
                     <div class="community-field"><label for="profile-background">ពណ៌ផ្ទៃ Profile</label><select id="profile-background"><option value="blue">ខៀវ</option><option value="mint">បៃតងស្រាល</option><option value="violet">ស្វាយស្រាល</option><option value="rose">ផ្កាឈូក</option><option value="amber">មាសស្រាល</option><option value="slate">ប្រផេះ</option></select></div>
                     <div class="community-field"><label for="profile-bio">អំពីខ្ញុំ</label><textarea id="profile-bio" maxlength="180" placeholder="សរសេរណែនាំខ្លួនខ្លីៗ">${escape(p.bio || '')}</textarea></div>
                     <div class="community-field"><label for="profile-password">ពាក្យសម្ងាត់ថ្មី (ទុកទទេបើមិនប្តូរ)</label><input id="profile-password" type="password" autocomplete="new-password" minlength="8" placeholder="យ៉ាងតិច 8 តួអក្សរ"></div>
@@ -226,16 +238,60 @@
             </div>
         `;
         document.getElementById('profile-background').value = profileBackground(p.profile_background);
+        document.getElementById('profile-avatar-file').addEventListener('change', previewAvatarFile);
+        document.getElementById('profile-avatar').addEventListener('input', (event) => {
+            const fileInput = document.getElementById('profile-avatar-file');
+            if (fileInput.files?.length) fileInput.value = '';
+            const preview = document.getElementById('profile-avatar-preview');
+            const imageUrl = safeImage(event.target.value);
+            preview.hidden = !imageUrl;
+            if (imageUrl) preview.src = imageUrl;
+        });
         document.getElementById('community-profile-form').addEventListener('submit', saveOwnProfile);
         document.getElementById('community-find-friend').addEventListener('submit', findFriend);
         document.getElementById('community-logout').addEventListener('click', async () => { await getClient().auth.signOut(); closeModal(); });
     }
 
+    function previewAvatarFile(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        if (!avatarTypes.has(file.type)) {
+            event.target.value = '';
+            return setFeedback('ប្រភេទរូបភាពនេះមិនទាន់គាំទ្រទេ។', 'error');
+        }
+        if (file.size > maxAvatarSize) {
+            event.target.value = '';
+            return setFeedback('រូប Profile ត្រូវមានទំហំមិនលើស 5 MB។', 'error');
+        }
+        const preview = document.getElementById('profile-avatar-preview');
+        if (avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl);
+        avatarPreviewUrl = URL.createObjectURL(file);
+        preview.src = avatarPreviewUrl;
+        preview.hidden = false;
+        setFeedback('បានជ្រើសរើសរូប Profile។ ចុចរក្សាទុកដើម្បីអាប់ឡូត។', 'success');
+    }
+
     async function saveOwnProfile(event) {
         event.preventDefault();
         const username = document.getElementById('profile-username').value.trim();
-        const avatarUrl = document.getElementById('profile-avatar').value.trim();
-        if (avatarUrl && !safeImage(avatarUrl)) return setFeedback('រូប Profile ត្រូវប្រើលីង HTTPS ត្រឹមត្រូវ។', 'error');
+        const avatarFile = document.getElementById('profile-avatar-file').files?.[0];
+        let avatarUrl = document.getElementById('profile-avatar').value.trim();
+        if (avatarFile && (!avatarTypes.has(avatarFile.type) || avatarFile.size > maxAvatarSize)) {
+            return setFeedback('សូមជ្រើសរើសរូបដែលគាំទ្រ និងមានទំហំមិនលើស 5 MB។', 'error');
+        }
+        if (avatarUrl && !safeImage(avatarUrl) && !avatarFile) return setFeedback('រូប Profile ត្រូវប្រើលីង HTTPS ត្រឹមត្រូវ។', 'error');
+        let uploadedAvatarPath = null;
+        const db = getClient();
+        if (avatarFile) {
+            const extension = ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/avif':'avif'})[avatarFile.type];
+            uploadedAvatarPath = `${session.user.id}/${crypto.randomUUID()}.${extension}`;
+            const { error: uploadError } = await db.storage.from(avatarBucket).upload(uploadedAvatarPath, avatarFile, {
+                contentType: avatarFile.type,
+                upsert: false
+            });
+            if (uploadError) return setFeedback(`អាប់ឡូតរូបមិនបាន៖ ${uploadError.message}`, 'error');
+            avatarUrl = db.storage.from(avatarBucket).getPublicUrl(uploadedAvatarPath).data.publicUrl;
+        }
         const profile = {
             user_id: session.user.id,
             username,
@@ -244,8 +300,11 @@
             bio: document.getElementById('profile-bio').value.trim(),
             profile_background: profileBackground(document.getElementById('profile-background').value)
         };
-        const { error } = await getClient().from('profiles').upsert(profile, { onConflict: 'user_id' });
-        if (error) return setFeedback(error.message.includes('username') ? 'Username នេះប្រហែលមានអ្នកប្រើហើយ ឬទម្រង់មិនត្រឹមត្រូវ។' : error.message, 'error');
+        const { error } = await db.from('profiles').upsert(profile, { onConflict: 'user_id' });
+        if (error) {
+            if (uploadedAvatarPath) await db.storage.from(avatarBucket).remove([uploadedAvatarPath]);
+            return setFeedback(error.message.includes('username') ? 'Username នេះប្រហែលមានអ្នកប្រើហើយ ឬទម្រង់មិនត្រឹមត្រូវ។' : error.message, 'error');
+        }
         const newPassword = document.getElementById('profile-password').value;
         if (newPassword) {
             const { error: passwordError } = await getClient().auth.updateUser({ password: newPassword });
@@ -389,6 +448,13 @@
         } else {
             button.innerHTML = '<i class="fa-regular fa-user" aria-hidden="true"></i><span class="community-account-label">ចូលគណនី</span>';
         }
+        const avatar = button.querySelector('img');
+        avatar?.addEventListener('error', () => {
+            const fallback = document.createElement('i');
+            fallback.className = 'site-nav-icon fa-regular fa-user';
+            fallback.setAttribute('aria-hidden', 'true');
+            avatar.replaceWith(fallback);
+        }, { once: true });
     }
 
     function initializeCommunity() {
