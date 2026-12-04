@@ -37,6 +37,19 @@ set public = excluded.public,
     file_size_limit = excluded.file_size_limit,
     allowed_mime_types = excluded.allowed_mime_types;
 
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+    'article-comment-images',
+    'article-comment-images',
+    true,
+    5242880,
+    array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']
+)
+on conflict (id) do update
+set public = excluded.public,
+    file_size_limit = excluded.file_size_limit,
+    allowed_mime_types = excluded.allowed_mime_types;
+
 drop policy if exists "Public can view profile avatars" on storage.objects;
 create policy "Public can view profile avatars"
     on storage.objects for select to public
@@ -142,4 +155,25 @@ create policy "Admins delete site assets"
         bucket_id = 'site-assets'
         and public.is_site_owner()
         and public.current_app_role() in ('owner', 'admin')
+    );
+
+drop policy if exists "Public can view article comment images" on storage.objects;
+create policy "Public can view article comment images"
+    on storage.objects for select to public
+    using (bucket_id = 'article-comment-images');
+
+drop policy if exists "Users upload article comment images" on storage.objects;
+create policy "Users upload article comment images"
+    on storage.objects for insert to authenticated
+    with check (
+        bucket_id = 'article-comment-images'
+        and (storage.foldername(name))[1] = auth.uid()::text
+    );
+
+drop policy if exists "Users delete article comment images" on storage.objects;
+create policy "Users delete article comment images"
+    on storage.objects for delete to authenticated
+    using (
+        bucket_id = 'article-comment-images'
+        and (storage.foldername(name))[1] = auth.uid()::text
     );
