@@ -363,6 +363,22 @@
         .reference-benefit-copy { margin-top:14px; }
         .reference-benefit-copy h4 { color:#111827; font-size:1rem; font-weight:800; margin-bottom:6px; }
         .reference-benefit-copy p { color:#475569; font-size:.875rem; line-height:1.7; }
+        #view-home #home-hero-title,
+        #view-home .xd-panel h3,
+        #view-home .xd-panel h4 { color: #111827 !important; }
+        #view-home .xd-panel p,
+        #view-home .xd-panel .text-slate-300,
+        #view-home .xd-panel .text-slate-400 { color: #475569 !important; }
+        #view-home .xd-panel .text-cyan-300 { color: #0369a1 !important; }
+        #header-site-name {
+            background: none !important;
+            color: #111827 !important;
+            -webkit-text-fill-color: #111827;
+        }
+        header .text-slate-400,
+        footer .text-slate-400 { color: #475569 !important; }
+        header .text-amber-300,
+        header .text-amber-400 { color: #92400e !important; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-indigo-500 selection:text-white text-sm sm:text-base">
@@ -565,7 +581,7 @@
                         class="btn-xd btn-xd-dark px-3 py-2 rounded-xl text-xs font-bold text-amber-300 flex items-center gap-1.5">
                         <i id="hard-lock-icon" class="fa-solid fa-lock text-amber-400"></i>
                         <span>សំណួរពិបាកខ្លាំង</span>
-                        <span id="hard-cost-badge" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-[10px] text-amber-300">3 ⭐</span>
+                        <span id="hard-cost-badge" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-[10px] text-amber-300">3 <i class="fa-solid fa-star" aria-hidden="true"></i></span>
                     </button>
                 </div>
 
@@ -1924,7 +1940,7 @@
                 costBadge.className = 'px-1.5 py-0.5 rounded bg-emerald-500/25 text-[10px] text-emerald-300';
             } else {
                 lockIcon.className = 'fa-solid fa-lock text-amber-400';
-                costBadge.textContent = `${settings.hardUnlockCost} ⭐`;
+                costBadge.innerHTML = `${Number(settings.hardUnlockCost) || 3} <i class="fa-solid fa-star" aria-hidden="true"></i>`;
                 costBadge.className = 'px-1.5 py-0.5 rounded bg-amber-500/20 text-[10px] text-amber-300';
             }
         }
