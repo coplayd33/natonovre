@@ -416,32 +416,35 @@
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed top-4 right-3 left-3 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
 
-    <!-- SECRET ADMIN PIN MODAL (Only triggered by 10 taps on the site name) -->
+    <!-- In-site admin authentication -->
     <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
         <div class="xd-panel rounded-2xl p-5 sm:p-7 max-w-sm w-full border border-indigo-500/30">
             <div class="text-center mb-5">
                 <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
                     <i class="fa-solid fa-user-secret text-2xl text-white"></i>
                 </div>
-                <h3 class="text-lg font-bold text-white">តំបន់សម្ងាត់អ្នកគ្រប់គ្រង</h3>
-                <p class="text-slate-400 text-xs mt-1">បញ្ចូលលេខកូដសម្ងាត់ PIN ដើម្បីចូលគ្រប់គ្រងប្រព័ន្ធ</p>
+                <h3 class="text-lg font-bold text-white">ចូលផ្ទាំងគ្រប់គ្រង</h3>
+                <p class="text-slate-400 text-xs mt-1">ប្រើគណនី Owner ឬ Admin របស់វេបសាយ</p>
             </div>
             <div class="space-y-3.5">
-                <input type="password" id="pin-input" maxlength="8" placeholder="••••" 
-                    class="input-xd w-full text-center text-xl tracking-[0.5em] font-bold py-3 rounded-xl text-white">
+                <input type="email" id="admin-email" autocomplete="username" placeholder="អ៊ីមែល" aria-label="អ៊ីមែល Admin"
+                    class="input-xd w-full px-3 py-3 rounded-xl text-white">
+                <input type="password" id="admin-password" autocomplete="current-password" placeholder="ពាក្យសម្ងាត់" aria-label="ពាក្យសម្ងាត់ Admin"
+                    class="input-xd w-full px-3 py-3 rounded-xl text-white">
+                <div id="admin-login-error" class="hidden rounded-lg border border-rose-500/30 bg-rose-950/50 p-2.5 text-xs text-rose-200" role="alert"></div>
                 <div class="grid grid-cols-2 gap-2.5 pt-1">
                     <button onclick="closePinModal()" class="btn-xd btn-xd-dark py-2.5 rounded-xl font-semibold text-xs text-slate-300">
                         បោះបង់
                     </button>
                     <button onclick="verifyPin()" class="btn-xd btn-xd-primary py-2.5 rounded-xl font-semibold text-xs text-white">
-                        បញ្ជាក់កូដ PIN
+                        ចូលប្រើ
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- COMPACT MOBILE-FRIENDLY HEADER (NO PUBLIC ADMIN BUTTON) -->
+    <!-- Main site navigation with in-site admin entry -->
     <header class="sticky top-0 z-40 xd-panel border-b border-white/10">
         <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
             
@@ -490,6 +493,12 @@
                     class="btn-xd btn-xd-dark site-nav-button rounded-xl font-semibold text-xs text-amber-300">
                     <i class="site-nav-icon fa-solid fa-landmark"></i>
                     <span class="hidden sm:inline">អរិយធម៌</span>
+                </button>
+
+                <button id="nav-admin-btn" onclick="requestAdminAccess()" title="ចូលផ្ទាំងគ្រប់គ្រង"
+                    class="btn-xd btn-xd-dark site-nav-button rounded-xl text-amber-300">
+                    <i class="fa-solid fa-gears" aria-hidden="true"></i>
+                    <span class="hidden lg:inline">Admin</span>
                 </button>
 
                 <!-- Sound Toggle Button -->
@@ -863,6 +872,9 @@
             
             <!-- Admin Header -->
             <div class="xd-panel rounded-2xl p-4 sm:p-5">
+                <div class="mb-4 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3 text-xs leading-relaxed text-emerald-100">
+                    Branding និងសំណួរ/លំហាត់/អត្ថបទអរិយធម៌ដែលរក្សាទុកនៅទីនេះនឹងផ្សាយទៅវេបសាយសាធារណៈ។ ត្រូវចូលដោយគណនី Owner ឬ Admin។ Telegram Bot ត្រូវការការកំណត់ server-side។
+                </div>
                 <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
                     <div class="flex items-center gap-2.5">
                         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center">
@@ -1266,21 +1278,17 @@
 
                 <form onsubmit="handleSaveSettings(event)" class="space-y-5">
                     <!-- Site Identity & Hard Mode Cost -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 bg-slate-900/60 p-4 rounded-xl border border-white/10">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-slate-900/60 p-4 rounded-xl border border-white/10">
                         <div>
                             <label class="block text-xs font-semibold text-slate-300 mb-1">ឈ្មោះវេបសាយ</label>
                             <input type="text" id="set-site-name" required class="input-xd w-full px-3 py-2.5 rounded-xl text-white text-xs font-bold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-300 mb-1">កូដ PIN សម្ងាត់ Admin (របស់អ្នក)</label>
-                            <input type="text" id="set-admin-pin" required maxlength="8" class="input-xd w-full px-3 py-2.5 rounded-xl text-white text-xs font-mono">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-amber-300 mb-1">ចំនួនផ្កាយដោះសោសំណួរពិបាក ⭐</label>
                             <input type="number" id="set-hard-cost" min="1" max="50" required class="input-xd w-full px-3 py-2.5 rounded-xl text-amber-300 text-xs font-bold">
                         </div>
 
-                        <div class="sm:col-span-3">
+                        <div class="sm:col-span-2">
                             <label class="block text-xs font-semibold text-slate-300 mb-1">ឡូហ្គោវេបសាយ</label>
                             <div class="flex gap-2">
                                 <input type="text" id="set-site-logo" placeholder="URL រូបភាពឡូហ្គោ ឬបង្ហោះ..." class="input-xd flex-grow px-3 py-2 rounded-xl text-white text-xs">
@@ -1836,7 +1844,6 @@
         const DEFAULT_SETTINGS = {
             siteName: 'Nato Novex',
             siteLogo: '',
-            adminPin: '1234',
             hardUnlockCost: 3,
             heroTitle: 'វេទិកាសំណួរ-ចម្លើយឆ្លាតវៃ លំហាត់គណិតវិទ្យា និងអរិយធម៌ខ្មែរ',
             heroDesc: 'ចូលរួមសាកល្បងចំណេះដឹងទូទៅ ដោះស្រាយលំហាត់គណិតវិទ្យា បង្កើនភាពវៃឆ្លាតតាមរយៈការឆ្លើយសំណួរ Bongo សន្សំផ្កាយដើម្បីដោះសោសំណួរកម្រិតពិបាកខ្លាំង និងស្វែងយល់ពីអរិយធម៌ដ៏រុងរឿងរបស់ខ្មែរ។',
@@ -1879,6 +1886,9 @@
         };
 
         let isAdminAuthenticated = false;
+        let adminUser = null;
+        let adminRole = null;
+        let adminContentRows = new Map();
         let currentQuizMode = 'normal';
         let activeQuizQuestions = [];
         let currentQuestionIdx = 0;
@@ -1891,14 +1901,6 @@
 
         function loadAppState() {
             try {
-                // Preserve user's existing PIN from previous version if they already changed it!
-                let preservedPin = null;
-                const oldSettingsRaw = localStorage.getItem('nato_novex_settings_v2') || localStorage.getItem('nato_novex_settings_v1');
-                if (oldSettingsRaw) {
-                    const oldParsed = JSON.parse(oldSettingsRaw);
-                    if (oldParsed && oldParsed.adminPin) preservedPin = oldParsed.adminPin;
-                }
-
                 const sq = localStorage.getItem(STORAGE_KEYS.QUESTIONS);
                 questions = sq ? JSON.parse(sq) : [...DEFAULT_QUESTIONS];
 
@@ -1910,7 +1912,7 @@
 
                 const ss = localStorage.getItem(STORAGE_KEYS.SETTINGS);
                 settings = ss ? { ...DEFAULT_SETTINGS, ...JSON.parse(ss) } : { ...DEFAULT_SETTINGS };
-                if (!ss && preservedPin) settings.adminPin = preservedPin;
+                delete settings.adminPin;
 
                 const st = localStorage.getItem(STORAGE_KEYS.TELEGRAM);
                 telegramConfig = st ? { ...DEFAULT_TELEGRAM, ...JSON.parse(st) } : { ...DEFAULT_TELEGRAM };
@@ -1982,6 +1984,10 @@
            4. VIEW SWITCHING & NAVIGATION
            ===================================================================== */
         function switchView(viewName) {
+            if (viewName === 'admin' && !isAdminAuthenticated) {
+                requestAdminAccess();
+                return;
+            }
             const views = ['home', 'quiz', 'math', 'civilization', 'admin'];
             views.forEach(v => {
                 const el = document.getElementById(`view-${v}`);
@@ -2209,6 +2215,19 @@
                     btn.className = `btn-xd ${g === grade ? 'btn-xd-cyan text-white' : 'btn-xd-dark text-slate-200'} py-2.5 px-2.5 rounded-xl font-bold text-xs`;
                 }
             });
+            renderMathExercisesList();
+        }
+
+        function prevMathExercise() {
+            if (currentMathIdx <= 0) return;
+            currentMathIdx -= 1;
+            renderMathExercisesList();
+        }
+
+        function nextMathExercise() {
+            const total = mathExercises.filter((item) => (item.grade || 'ថ្នាក់ទី ៧') === selectedMathGrade).length;
+            if (!total) return;
+            currentMathIdx = (currentMathIdx + 1) % total;
             renderMathExercisesList();
         }
 
@@ -2664,16 +2683,28 @@
         /* =====================================================================
            8. SECRET ADMIN AUTHENTICATION & CRUD MANAGERS
            ===================================================================== */
-        function requestAdminAccess() {
+        async function requestAdminAccess() {
             if (isAdminAuthenticated) {
                 switchView('admin');
                 return;
             }
+            const client = getPublicSupabaseClient();
+            if (client) {
+                try {
+                    const { data, error } = await client.auth.getSession();
+                    if (!error && data.session?.user) {
+                        await enterAdminWorkspace(data.session.user);
+                        return;
+                    }
+                } catch (error) {}
+            }
             document.body.classList.add('admin-pin-open');
-            document.getElementById('pin-input').value = '';
+            document.getElementById('admin-email').value = '';
+            document.getElementById('admin-password').value = '';
+            document.getElementById('admin-login-error').classList.add('hidden');
             document.getElementById('pin-modal').classList.remove('hidden');
             document.getElementById('pin-modal').classList.add('flex');
-            setTimeout(() => document.getElementById('pin-input').focus(), 100);
+            setTimeout(() => document.getElementById('admin-email').focus(), 100);
         }
 
         function closePinModal() {
@@ -2682,28 +2713,128 @@
             document.body.classList.remove('admin-pin-open');
         }
 
-        function verifyPin() {
-            const entered = document.getElementById('pin-input').value.trim();
-            if (entered === settings.adminPin) {
-                isAdminAuthenticated = true;
+        function showAdminLoginError(message) {
+            const errorBox = document.getElementById('admin-login-error');
+            errorBox.textContent = message;
+            errorBox.classList.remove('hidden');
+        }
+
+        async function verifyPin() {
+            const client = getPublicSupabaseClient();
+            const email = document.getElementById('admin-email').value.trim();
+            const password = document.getElementById('admin-password').value;
+            if (!client) return showAdminLoginError('មិនអាចភ្ជាប់ Supabase បានទេ។ សូមពិនិត្យ config.js។');
+            if (!email || !password) return showAdminLoginError('សូមបញ្ចូលអ៊ីមែល និងពាក្យសម្ងាត់។');
+
+            const button = document.querySelector('#pin-modal button[onclick="verifyPin()"]');
+            button.disabled = true;
+            document.getElementById('admin-login-error').classList.add('hidden');
+            try {
+                const { data, error } = await client.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+                await enterAdminWorkspace(data.user);
                 closePinModal();
                 playVictorySound();
-                showToast('🔓 ចូលផ្ទាំងគ្រប់គ្រងសម្ងាត់ជោគជ័យ!', 'success');
-                switchView('admin');
-            } else {
-                playWrongSound();
-                showToast('❌ លេខកូដ PIN មិនត្រឹមត្រូវទេ!', 'error');
+                showToast('បានចូលផ្ទាំងគ្រប់គ្រង។', 'success');
+            } catch (error) {
+                await client.auth.signOut();
+                showAdminLoginError(error.message || 'គណនីនេះមិនមានសិទ្ធិគ្រប់គ្រងវេបសាយទេ។');
+            } finally {
+                button.disabled = false;
             }
         }
 
-        document.getElementById('pin-input').addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') verifyPin();
+        async function enterAdminWorkspace(user) {
+            const client = getPublicSupabaseClient();
+            const { data, error } = await client.from('app_roles').select('role').eq('user_id', user.id).maybeSingle();
+            if (error) throw error;
+            if (!data || !['owner', 'admin'].includes(data.role)) throw new Error('គណនីនេះមិនមានសិទ្ធិ Owner/Admin ទេ។');
+            adminUser = user;
+            adminRole = data.role;
+            isAdminAuthenticated = true;
+            try {
+                await loadAdminContentFromCloud();
+                await loadPublicBrandingFromCloud();
+            } catch (loadError) {
+                isAdminAuthenticated = false;
+                adminUser = null;
+                adminRole = null;
+                throw loadError;
+            }
+            populateAdminForms();
+            switchAdminTab('questions');
+            switchView('admin');
+        }
+
+        async function loadAdminContentFromCloud() {
+            const client = getPublicSupabaseClient();
+            const { data, error } = await client.from('content_items').select('*').order('created_at', { ascending: true }).limit(1000);
+            if (error) throw error;
+            const rows = data || [];
+            adminContentRows = new Map();
+            rows.forEach((row) => {
+                const item = row.data && typeof row.data === 'object' ? row.data : {};
+                const idPrefix = { quiz: 'q', math: 'math', civilization: 'civ' }[row.content_type] || row.content_type;
+                const id = item.id ?? `${idPrefix}_${row.id}`;
+                item.id = id;
+                adminContentRows.set(`${row.content_type}:${String(id)}`, row);
+            });
+            questions = mergeApprovedItems(questions, rows.filter((row) => row.content_type === 'quiz'), (row) => `q_${row.id}`);
+            mathExercises = mergeApprovedItems(mathExercises, rows.filter((row) => row.content_type === 'math'), (row) => `math_${row.id}`);
+            civilizations = mergeApprovedItems(civilizations, rows.filter((row) => row.content_type === 'civilization'), (row) => `civ_${row.id}`);
+            renderAdminQuestionsList();
+            renderAdminMathList();
+            renderAdminCivList();
+        }
+
+        async function saveAdminContentToCloud(contentType, item) {
+            if (!isAdminAuthenticated || !adminUser) throw new Error('សូមចូលគណនី Admin មុនពេលរក្សាទុក។');
+            const client = getPublicSupabaseClient();
+            const key = `${contentType}:${String(item.id)}`;
+            const existing = adminContentRows.get(key);
+            const result = existing
+                ? await client.from('content_items').update({ data: item, approved: true }).eq('id', existing.id).select('*').single()
+                : await client.from('content_items').insert({ content_type: contentType, data: item, approved: true, created_by: adminUser.id }).select('*').single();
+            if (result.error) throw result.error;
+            adminContentRows.set(key, result.data);
+        }
+
+        async function deleteAdminContentFromCloud(contentType, contentId) {
+            const key = `${contentType}:${String(contentId)}`;
+            const existing = adminContentRows.get(key);
+            if (!existing) return;
+            const { error } = await getPublicSupabaseClient().from('content_items').delete().eq('id', existing.id);
+            if (error) throw error;
+            adminContentRows.delete(key);
+        }
+
+        async function uploadAdminImageDataURL(value, bucket) {
+            if (!String(value || '').startsWith('data:image/')) return value;
+            if (!isAdminAuthenticated || !adminUser) throw new Error('សូមចូលគណនី Admin មុនពេលបង្ហោះរូបភាព។');
+            const response = await fetch(value);
+            const blob = await response.blob();
+            const maxSize = bucket === 'site-assets' ? 2 * 1024 * 1024 : 10 * 1024 * 1024;
+            if (blob.size > maxSize) throw new Error(`រូបភាពធំពេក (អតិបរមា ${Math.floor(maxSize / 1024 / 1024)} MB)។`);
+            const extension = blob.type.split('/')[1] || 'jpg';
+            const token = window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+            const path = `${adminUser.id}/${token}.${extension}`;
+            const { error } = await getPublicSupabaseClient().storage.from(bucket).upload(path, blob, { contentType: blob.type, upsert: false });
+            if (error) throw error;
+            return getPublicSupabaseClient().storage.from(bucket).getPublicUrl(path).data.publicUrl;
+        }
+
+        document.getElementById('admin-password').addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') verifyPin();
         });
 
-        function logoutAdmin() {
+        async function logoutAdmin() {
+            await getPublicSupabaseClient()?.auth.signOut();
             isAdminAuthenticated = false;
+            adminUser = null;
+            adminRole = null;
+            adminContentRows.clear();
             switchView('home');
-            showToast('🔒 បានចាក់សោផ្ទាំងគ្រប់គ្រងសម្ងាត់រួចរាល់', 'info');
+            showToast('បានចាកចេញពីផ្ទាំងគ្រប់គ្រង។', 'info');
         }
 
         function switchAdminTab(tabName) {
@@ -2734,6 +2865,7 @@
 
         async function handleSaveQuestion(e) {
             e.preventDefault();
+            if (!isAdminAuthenticated) return showToast('សូមចូលគណនី Admin មុនពេលរក្សាទុក។', 'error');
             const editId = document.getElementById('edit-question-id').value;
             const difficulty = document.getElementById('input-q-difficulty').value;
             const questionText = document.getElementById('input-q-text').value.trim();
@@ -2744,26 +2876,40 @@
                 document.getElementById('input-opt-3').value.trim()
             ];
             const correctIndex = parseInt(document.getElementById('selected-correct-index').value, 10) || 0;
-
-            if (editId) {
-                const idx = questions.findIndex(q => q.id === editId);
-                if (idx !== -1) {
-                    questions[idx] = { ...questions[idx], difficulty, question: questionText, options, correctIndex };
-                }
-                showToast('បានកែប្រែសំណួរជោគជ័យ!', 'success');
-            } else {
-                const newQ = { id: 'q_' + Date.now(), difficulty, question: questionText, options, correctIndex };
-                questions.unshift(newQ);
-                showToast('បានបន្ថែមសំណួរថ្មីជោគជ័យ!', 'success');
-                if (telegramConfig.botToken && telegramConfig.chatId && telegramConfig.autoSend) {
-                    await sendQuestionToTelegram(newQ);
-                }
+            let questionToSend = null;
+            const existing = questions.find((item) => item.id === editId);
+            const savedQuestion = {
+                ...(existing || {}),
+                id: editId || `q_${Date.now()}`,
+                difficulty,
+                question: questionText,
+                options,
+                correctIndex
+            };
+            try {
+                await saveAdminContentToCloud('quiz', savedQuestion);
+            } catch (error) {
+                showToast(`រក្សាទុកសំណួរមិនបានសម្រេច៖ ${error.message}`, 'error');
+                return;
+            }
+            if (existing) questions = questions.map((item) => item.id === editId ? savedQuestion : item);
+            else {
+                questions.unshift(savedQuestion);
+                questionToSend = savedQuestion;
             }
 
             saveQuestionsToStorage();
             playCorrectSound();
             resetQuestionForm();
             renderAdminQuestionsList();
+            showToast(existing ? 'បានកែប្រែសំណួរលើវេបសាយរួចហើយ។' : 'បានបង្ហោះសំណួរទៅវេបសាយរួចហើយ។', 'success');
+            if (questionToSend && telegramConfig.botToken && telegramConfig.chatId && telegramConfig.autoSend) {
+                try {
+                    await sendQuestionToTelegram(questionToSend);
+                } catch (error) {
+                    showToast('សំណួររក្សាទុករួចហើយ ប៉ុន្តែផ្ញើ Telegram មិនបានសម្រេច។', 'error');
+                }
+            }
         }
 
         function editQuestion(id) {
@@ -2826,7 +2972,13 @@
             }).join('');
         }
 
-        function deleteQuestion(id) {
+        async function deleteQuestion(id) {
+            try {
+                await deleteAdminContentFromCloud('quiz', id);
+            } catch (error) {
+                showToast(`លុបសំណួរមិនបានសម្រេច៖ ${error.message}`, 'error');
+                return;
+            }
             const idx = questions.findIndex(q => q.id === id);
             if (idx !== -1) {
                 questions.splice(idx, 1);
@@ -2834,6 +2986,13 @@
                 renderAdminQuestionsList();
                 showToast('លុបសំណួរដោយជោគជ័យ!', 'success');
             }
+        }
+
+        function resetDefaultQuestions() {
+            questions = DEFAULT_QUESTIONS.map((item) => ({ ...item, options: [...item.options] }));
+            saveQuestionsToStorage();
+            renderAdminQuestionsList();
+            showToast('បានស្តារសំណួរដើមក្នុង browser នេះ។', 'success');
         }
 
         // Normal & Hard Math Exercises Admin CRUD
@@ -2872,7 +3031,13 @@
             }).join('');
         }
 
-        function deleteMathExercise(id) {
+        async function deleteMathExercise(id) {
+            try {
+                await deleteAdminContentFromCloud('math', id);
+            } catch (error) {
+                showToast(`លុបលំហាត់មិនបានសម្រេច៖ ${error.message}`, 'error');
+                return;
+            }
             const idx = mathExercises.findIndex(m => m.id === id);
             if (idx !== -1) {
                 mathExercises.splice(idx, 1);
@@ -2880,6 +3045,13 @@
                 renderAdminMathList();
                 showToast('លុបលំហាត់ដោយជោគជ័យ!', 'success');
             }
+        }
+
+        function resetDefaultMathExercises() {
+            mathExercises = DEFAULT_MATH_EXERCISES.map((item) => ({ ...item, options: [...item.options] }));
+            saveMathToStorage();
+            renderAdminMathList();
+            showToast('បានស្តារលំហាត់គណិតដើមក្នុង browser នេះ។', 'success');
         }
 
         function editMathExercise(id) {
@@ -2916,8 +3088,21 @@
             document.getElementById('cancel-math-edit-btn').classList.add('hidden');
         }
 
+        function selectMathCorrectOption(index) {
+            document.getElementById('selected-math-correct-idx').value = String(index);
+            for (let optionIndex = 0; optionIndex < 4; optionIndex++) {
+                const button = document.getElementById(`math-correct-btn-${optionIndex}`);
+                const isSelected = optionIndex === index;
+                button.className = `btn-xd ${isSelected ? 'btn-xd-success text-white' : 'btn-xd-dark text-slate-300'} px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1`;
+                button.innerHTML = isSelected
+                    ? '<i class="fa-solid fa-check-circle"></i><span>ចម្លើយពិត</span>'
+                    : '<i class="fa-regular fa-circle"></i><span>ជ្រើសជាចម្លើយពិត</span>';
+            }
+        }
+
         async function handleSaveMathExercise(e) {
             e.preventDefault();
+            if (!isAdminAuthenticated) return showToast('សូមចូលគណនី Admin មុនពេលរក្សាទុក។', 'error');
             const editId = document.getElementById('edit-math-id').value;
             const grade = document.getElementById('math-grade').value;
             const topic = document.getElementById('math-topic').value.trim();
@@ -2931,32 +3116,162 @@
             const correctIndex = parseInt(document.getElementById('selected-math-correct-idx').value, 10) || 0;
             const hint = document.getElementById('math-hint').value.trim();
             const solution = document.getElementById('math-solution').value.trim();
-
-            if (editId) {
-                const idx = mathExercises.findIndex(m => m.id === editId);
-                if (idx !== -1) {
-                    mathExercises[idx] = { ...mathExercises[idx], grade, topic, problem, options, correctIndex, hint, solution };
-                }
-                showToast('បានកែប្រែលំហាត់ជោគជ័យ!', 'success');
-            } else {
-                const newM = { id: 'math_' + Date.now(), grade, topic, problem, options, correctIndex, hint, solution };
-                mathExercises.unshift(newM);
-                showToast('បានបន្ថែមលំហាត់ថ្មីជោគជ័យ!', 'success');
-                if (telegramConfig.botToken && telegramConfig.chatId && telegramConfig.autoSend) {
-                    await sendQuestionToTelegram(newM);
-                }
+            let questionToSend = null;
+            const existing = mathExercises.find((item) => item.id === editId);
+            const savedExercise = {
+                ...(existing || {}),
+                id: editId || `math_${Date.now()}`,
+                grade,
+                topic,
+                problem,
+                options,
+                correctIndex,
+                hint,
+                solution
+            };
+            try {
+                await saveAdminContentToCloud('math', savedExercise);
+            } catch (error) {
+                showToast(`រក្សាទុកលំហាត់មិនបានសម្រេច៖ ${error.message}`, 'error');
+                return;
+            }
+            if (existing) mathExercises = mathExercises.map((item) => item.id === editId ? savedExercise : item);
+            else {
+                mathExercises.unshift(savedExercise);
+                questionToSend = savedExercise;
             }
 
             saveMathToStorage();
             playCorrectSound();
             resetMathForm();
             renderAdminMathList();
+            showToast(existing ? 'បានកែប្រែលំហាត់លើវេបសាយរួចហើយ។' : 'បានបង្ហោះលំហាត់ទៅវេបសាយរួចហើយ។', 'success');
+            if (questionToSend && telegramConfig.botToken && telegramConfig.chatId && telegramConfig.autoSend) {
+                try {
+                    await sendQuestionToTelegram(questionToSend);
+                } catch (error) {
+                    showToast('លំហាត់រក្សាទុករួចហើយ ប៉ុន្តែផ្ញើ Telegram មិនបានសម្រេច។', 'error');
+                }
+            }
+        }
+
+        async function handleSaveCivilization(event) {
+            event.preventDefault();
+            if (!isAdminAuthenticated) return showToast('សូមចូលគណនី Admin មុនពេលរក្សាទុក។', 'error');
+            const editId = document.getElementById('edit-civ-id').value;
+            const title = document.getElementById('civ-title').value.trim();
+            let image = document.getElementById('civ-image').value.trim();
+            const content = document.getElementById('civ-content').value.trim();
+            const quizQuestion = document.getElementById('civ-q-text').value.trim();
+            const quizOptions = [0, 1, 2].map((index) => document.getElementById(`civ-opt-${index}`).value.trim());
+            const quizCorrectIndex = Number(document.getElementById('civ-correct-idx').value);
+            const existing = civilizations.find((item) => item.id === editId);
+            if (!safeImageURL(image)) return showToast('សូមបញ្ចូល URL HTTPS ឬបង្ហោះរូបភាពមុន។', 'error');
+            try {
+                image = await uploadAdminImageDataURL(image, 'civilization-images');
+            } catch (error) {
+                return showToast(`បង្ហោះរូបភាពមិនបានសម្រេច៖ ${error.message}`, 'error');
+            }
+            const item = {
+                ...(existing || {}),
+                id: editId || `civ_${Date.now()}`,
+                title,
+                image,
+                images: [...new Set([image, ...(existing?.images || [])].filter(Boolean))],
+                content,
+                likes: existing?.likes || 0,
+                quizQuestion,
+                quizOptions,
+                quizCorrectIndex
+            };
+            try {
+                await saveAdminContentToCloud('civilization', item);
+            } catch (error) {
+                showToast(`រក្សាទុកអត្ថបទមិនបានសម្រេច៖ ${error.message}`, 'error');
+                return;
+            }
+            if (existing) {
+                civilizations = civilizations.map((entry) => entry.id === editId ? item : entry);
+            } else {
+                civilizations.unshift(item);
+            }
+            saveCivToStorage();
+            resetCivForm();
+            renderAdminCivList();
+            renderCivilizationList();
+            showToast('បានបង្ហោះអត្ថបទទៅវេបសាយរួចហើយ។', 'success');
+        }
+
+        function editCivilization(id) {
+            const item = civilizations.find((entry) => entry.id === id);
+            if (!item) return;
+            document.getElementById('edit-civ-id').value = item.id;
+            document.getElementById('civ-title').value = item.title || '';
+            document.getElementById('civ-image').value = item.image || '';
+            document.getElementById('civ-content').value = item.content || '';
+            document.getElementById('civ-q-text').value = item.quizQuestion || '';
+            [0, 1, 2].forEach((index) => {
+                document.getElementById(`civ-opt-${index}`).value = item.quizOptions?.[index] || '';
+            });
+            document.getElementById('civ-correct-idx').value = String(item.quizCorrectIndex ?? 0);
+            document.getElementById('cancel-civ-edit-btn').classList.remove('hidden');
+        }
+
+        function resetCivForm() {
+            document.getElementById('civ-form').reset();
+            document.getElementById('edit-civ-id').value = '';
+            document.getElementById('cancel-civ-edit-btn').classList.add('hidden');
+        }
+
+        async function deleteCivilization(id) {
+            try {
+                await deleteAdminContentFromCloud('civilization', id);
+            } catch (error) {
+                showToast(`លុបអត្ថបទមិនបានសម្រេច៖ ${error.message}`, 'error');
+                return;
+            }
+            civilizations = civilizations.filter((item) => item.id !== id);
+            saveCivToStorage();
+            renderAdminCivList();
+            renderCivilizationList();
+            showToast('បានលុបអត្ថបទពីវេបសាយរួចហើយ។', 'info');
+        }
+
+        function resetDefaultCivilizations() {
+            civilizations = DEFAULT_CIVILIZATION.map((item) => ({
+                ...item,
+                quizOptions: [...item.quizOptions],
+                images: [...(item.images || [])]
+            }));
+            saveCivToStorage();
+            renderAdminCivList();
+            showToast('បានស្តារអត្ថបទអរិយធម៌ដើមក្នុង browser នេះ។', 'success');
+        }
+
+        function renderAdminCivList() {
+            const list = document.getElementById('admin-civ-list');
+            document.getElementById('admin-civ-count').textContent = String(civilizations.length);
+            list.innerHTML = civilizations.map((item) => `
+                <article class="bg-slate-900/75 border border-white/10 rounded-xl p-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <img src="${escapeHTML(safeImageURL(item.image))}" alt="" class="w-12 h-12 rounded-lg object-cover shrink-0" onerror="this.style.display='none'">
+                        <div class="min-w-0">
+                            <h4 class="font-bold text-white text-xs sm:text-sm truncate">${escapeHTML(item.title)}</h4>
+                            <p class="text-[11px] text-slate-400 truncate">សំណួរ៖ ${escapeHTML(item.quizQuestion)}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="editCivilization(${escapeHTML(JSON.stringify(String(item.id)))})" class="btn-xd btn-xd-dark w-8 h-8 rounded-lg flex items-center justify-center text-amber-300 text-xs" title="កែសម្រួល"><i class="fa-solid fa-pen"></i></button>
+                        <button type="button" onclick="deleteCivilization(${escapeHTML(JSON.stringify(String(item.id)))})" class="btn-xd btn-xd-danger w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs" title="លុប"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </article>
+            `).join('');
         }
 
         function populateAdminForms() {
             // Site Identity & Settings
             document.getElementById('set-site-name').value = settings.siteName;
-            document.getElementById('set-admin-pin').value = settings.adminPin;
+            document.getElementById('set-site-logo').value = settings.siteLogo || '';
             document.getElementById('set-hard-cost').value = settings.hardUnlockCost;
             document.getElementById('set-hero-title').value = settings.heroTitle;
             document.getElementById('set-hero-desc').value = settings.heroDesc;
@@ -2975,6 +3290,106 @@
             document.getElementById('tg-chat-id').value = telegramConfig.chatId;
             document.getElementById('tg-auto-send').checked = telegramConfig.autoSend;
             document.getElementById('tg-send-mode').value = telegramConfig.sendMode;
+        }
+
+        async function handleSaveSettings(event) {
+            event.preventDefault();
+            if (!isAdminAuthenticated || !adminUser) return showToast('សូមចូលគណនី Admin មុនពេលរក្សាទុក។', 'error');
+            const { adminPin, ...sharedSettings } = settings;
+            const nextSettings = {
+                ...sharedSettings,
+                siteName: document.getElementById('set-site-name').value.trim(),
+                hardUnlockCost: Number(document.getElementById('set-hard-cost').value) || DEFAULT_SETTINGS.hardUnlockCost,
+                siteLogo: document.getElementById('set-site-logo').value.trim(),
+                heroTitle: document.getElementById('set-hero-title').value.trim(),
+                heroDesc: document.getElementById('set-hero-desc').value.trim(),
+                benefitsList: document.getElementById('set-benefits-text').value.split(/\r?\n/).map((value) => value.trim()).filter(Boolean),
+                creatorName: document.getElementById('set-creator-name').value.trim(),
+                creatorEmail: document.getElementById('set-creator-email').value.trim(),
+                tgLabel: document.getElementById('set-tg-label').value.trim(),
+                tgUrl: document.getElementById('set-tg-url').value.trim(),
+                fbLabel: document.getElementById('set-fb-label').value.trim(),
+                fbUrl: document.getElementById('set-fb-url').value.trim()
+            };
+            try {
+                if (nextSettings.siteLogo && !safeImageURL(nextSettings.siteLogo)) throw new Error('Logo ត្រូវជា HTTPS URL ឬរូបភាពដែលបានបង្ហោះ។');
+                nextSettings.siteLogo = await uploadAdminImageDataURL(nextSettings.siteLogo, 'site-assets');
+                const { error } = await getPublicSupabaseClient().from('site_settings').upsert({
+                    key: 'branding',
+                    value: nextSettings,
+                    updated_by: adminUser.id
+                }, { onConflict: 'key' });
+                if (error) throw error;
+            } catch (error) {
+                showToast(`រក្សាទុក Branding មិនបានសម្រេច៖ ${error.message}`, 'error');
+                return;
+            }
+            settings = nextSettings;
+            saveSettingsToStorage();
+            applySiteBranding();
+            populateAdminForms();
+            showToast('បានរក្សាទុក Branding ទៅវេបសាយរួចហើយ។', 'success');
+        }
+
+        function handleImageUpload(event, targetId, maxDimension) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showToast('សូមជ្រើសរើសឯកសាររូបភាព។', 'error');
+                return;
+            }
+            const objectUrl = URL.createObjectURL(file);
+            const image = new Image();
+            image.onload = () => {
+                const scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(image.width * scale));
+                canvas.height = Math.max(1, Math.round(image.height * scale));
+                canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+                document.getElementById(targetId).value = canvas.toDataURL('image/jpeg', 0.88);
+                URL.revokeObjectURL(objectUrl);
+                showToast('រូបភាពរួចរាល់។ ចុចរក្សាទុកដើម្បីប្រើក្នុង browser នេះ។', 'success');
+            };
+            image.onerror = () => {
+                URL.revokeObjectURL(objectUrl);
+                showToast('មិនអាចអានរូបភាពនេះបានទេ។', 'error');
+            };
+            image.src = objectUrl;
+        }
+
+        function handleSaveTelegramConfig(event) {
+            event.preventDefault();
+            telegramConfig = {
+                botToken: document.getElementById('tg-bot-token').value.trim(),
+                chatId: document.getElementById('tg-chat-id').value.trim(),
+                autoSend: document.getElementById('tg-auto-send').checked,
+                sendMode: document.getElementById('tg-send-mode').value
+            };
+            saveTelegramToStorage();
+            showToast('Telegram កំណត់ទុកក្នុង browser នេះ។ ការភ្ជាប់ Bot សម្រាប់ public site ត្រូវការការកំណត់ server-side។', 'info');
+        }
+
+        function testTelegramBot() {
+            showToast('ការសាកល្បង Bot ត្រូវការការកំណត់ server-side; ផ្ទាំង PIN ចាស់មិនអាចសាកបានទេ។', 'info');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+                info: 'bg-slate-900/95 border-cyan-500/50 text-cyan-200'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto xd-panel border ${styles[type] || styles.info} px-3.5 py-2.5 rounded-xl shadow-2xl text-xs font-semibold transition-all duration-300 opacity-0`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
         }
 
         async function sendQuestionToTelegram(question) {
@@ -3032,7 +3447,47 @@
             }
         }
 
-        async function loadApprovedContentFromCloud() {
+        function applySiteBranding() {
+            const siteName = String(settings.siteName || DEFAULT_SETTINGS.siteName);
+            const heroTitle = String(settings.heroTitle || DEFAULT_SETTINGS.heroTitle);
+            const heroDesc = String(settings.heroDesc || DEFAULT_SETTINGS.heroDesc);
+            document.title = `${siteName} - ប្រព័ន្ធសំណួរ គណិតវិទ្យា និងអរិយធម៌ខ្មែរ`;
+            document.getElementById('header-site-name').textContent = siteName;
+            document.querySelectorAll('.home-site-name, .footer-site-name').forEach((element) => {
+                element.textContent = siteName;
+            });
+            document.getElementById('home-hero-title').textContent = heroTitle;
+            document.getElementById('home-hero-desc').textContent = heroDesc;
+            document.getElementById('footer-about-desc').textContent = heroDesc;
+            document.getElementById('footer-email-display').textContent = settings.creatorEmail || DEFAULT_SETTINGS.creatorEmail;
+
+            const logoUrl = safeImageURL(settings.siteLogo);
+            ['header-logo-inner', 'footer-logo-inner'].forEach((id) => {
+                const container = document.getElementById(id);
+                const fallback = container.querySelector('svg');
+                let image = container.querySelector('img[data-site-logo]');
+                if (!logoUrl) {
+                    image?.remove();
+                    fallback?.classList.remove('hidden');
+                    return;
+                }
+                if (!image) {
+                    image = document.createElement('img');
+                    image.dataset.siteLogo = 'true';
+                    image.alt = `${siteName} logo`;
+                    image.className = 'w-full h-full object-contain p-1';
+                    image.addEventListener('error', () => {
+                        image.remove();
+                        fallback?.classList.remove('hidden');
+                    }, { once: true });
+                    container.append(image);
+                }
+                fallback?.classList.add('hidden');
+                image.src = logoUrl;
+            });
+        }
+
+        function getPublicSupabaseClient() {
             const config = window.SUPABASE_CONFIG || {};
             const key = config.anonKey;
             let safeBrowserKey = typeof key === 'string' && key.startsWith('sb_publishable_');
@@ -3043,10 +3498,29 @@
                     safeBrowserKey = payload.role === 'anon';
                 } catch (error) {}
             }
-            if (!window.supabase || !config.url || !safeBrowserKey) return;
+            if (!window.supabase || !config.url || !safeBrowserKey) return null;
+            return window.NATO_SUPABASE_CLIENT || (window.NATO_SUPABASE_CLIENT = window.supabase.createClient(config.url, key));
+        }
+
+        async function loadPublicBrandingFromCloud() {
+            const client = getPublicSupabaseClient();
+            if (!client) return;
+            try {
+                const { data, error } = await client.from('site_settings').select('value').eq('key', 'branding').maybeSingle();
+                if (error) throw error;
+                if (!data?.value || typeof data.value !== 'object') return;
+                settings = { ...settings, ...data.value };
+                applySiteBranding();
+            } catch (error) {
+                console.warn('Could not load shared site branding; keeping local settings.', error.message);
+            }
+        }
+
+        async function loadApprovedContentFromCloud() {
+            const client = getPublicSupabaseClient();
+            if (!client) return;
 
             try {
-                const client = window.NATO_SUPABASE_CLIENT || (window.NATO_SUPABASE_CLIENT = window.supabase.createClient(config.url, key));
                 const { data, error } = await client
                     .from('content_items')
                     .select('id,content_type,data')
@@ -3076,10 +3550,13 @@
 
         async function initializePublicApp() {
             loadAppState();
+            applySiteBranding();
             updateStarDisplays();
             renderMathToolbars();
             switchView('home');
+            await loadPublicBrandingFromCloud();
             await loadApprovedContentFromCloud();
+            if (location.hash === '#admin') requestAdminAccess();
         }
 
         if (document.readyState === 'loading') {

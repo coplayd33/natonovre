@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="km">
 <head>
+    <meta http-equiv="refresh" content="0;url=../index.html#admin">
+    <script>location.replace(new URL('../index.html#admin', location.href).href);</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
@@ -201,11 +203,13 @@
                             <label for="civ-correct">ចម្លើយត្រឹមត្រូវ</label><select id="civ-correct"><option value="0">១</option><option value="1">២</option><option value="2">៣</option><option value="3">៤</option></select>
                         </div>
                         <section id="editor-branding" class="editor-fields hidden">
-                            <h3>Branding វេបសាយ</h3><p class="muted">ការកែ branding នឹងភ្ជាប់ទៅ settings table បន្ទាប់ពី migration និង public-site adapter ត្រូវបានបើក។</p>
+                            <h3>Branding វេបសាយ</h3><p class="muted">ការកែប្រែទាំងនេះនឹងបង្ហាញលើវេបសាយសាធារណៈ បន្ទាប់ពីរក្សាទុក។</p>
                             <label for="branding-name">ឈ្មោះវេបសាយ</label><input id="branding-name" value="Nato Novex">
+                            <label for="branding-logo">URL រូបឡូហ្គោ (HTTPS)</label><input id="branding-logo" type="url" placeholder="https://...">
+                            <label for="branding-logo-file">ឬជ្រើសរើសរូបឡូហ្គោ</label><input id="branding-logo-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif">
+                            <div id="branding-logo-status" class="notice upload-status">រូបភាពអតិបរមា 2 MB។</div>
                             <label for="branding-hero">ចំណងជើងទំព័រដើម</label><input id="branding-hero">
                             <label for="branding-description">សេចក្តីរៀបរាប់</label><textarea id="branding-description" style="min-height:90px;font:14px 'Kantumruy Pro',sans-serif"></textarea>
-                            <div class="notice">ការរក្សាទុក branding មិនទាន់បើក ដើម្បីកុំឲ្យទិន្នន័យនៅតែ local ឬបាត់បង់ sync។</div>
                         </section>
                         <section id="editor-telegram" class="editor-fields hidden">
                             <h3>Telegram</h3><p class="muted">កុំដាក់ bot token ក្នុង browser។ Token ត្រូវរក្សាទុកក្នុង Edge Function/server secret ប៉ុណ្ណោះ។</p>
@@ -215,6 +219,7 @@
                         <label id="approval-row" class="check"><input id="editor-approved" type="checkbox"> អនុម័ត និងបង្ហាញលើវេបសាយ</label>
                         <div class="toolbar" style="margin-top:16px">
                             <button id="save-content-button" class="primary" type="button"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> រក្សាទុក</button>
+                            <button id="save-branding-button" class="primary hidden" type="button"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> រក្សាទុក Branding</button>
                             <button id="delete-content-button" class="danger hidden" type="button"><i class="fa-solid fa-trash" aria-hidden="true"></i> លុប</button>
                         </div>
                     </div>
@@ -248,8 +253,10 @@
         let editingId = null;
         let activeAdminTab = 'quiz';
         const storageBucket = 'civilization-images';
+        const brandingBucket = 'site-assets';
         const allowedImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']);
         const maxImageSize = 10 * 1024 * 1024;
+        const maxBrandingLogoSize = 2 * 1024 * 1024;
 
         const byId = (id) => document.getElementById(id);
         const showMessage = (target, text, kind = '') => {
@@ -283,6 +290,7 @@
             if (isAdmin) {
                 setAdminTab('quiz');
                 await loadContent();
+                await loadBranding();
             }
         }
 
@@ -343,6 +351,16 @@
             civilization: { type: 'civilization', label: 'អរិយធម៌ខ្មែរ' }
         };
 
+        async function loadBranding() {
+            const { data, error } = await db.from('site_settings').select('value').eq('key', 'branding').maybeSingle();
+            if (error) return showMessage(byId('workspace-message'), error.message, 'error');
+            const value = data?.value || {};
+            byId('branding-name').value = value.siteName || 'Nato Novex';
+            byId('branding-logo').value = value.siteLogo || '';
+            byId('branding-hero').value = value.heroTitle || '';
+            byId('branding-description').value = value.heroDesc || '';
+        }
+
         function setAdminTab(tab) {
             activeAdminTab = tab;
             document.querySelectorAll('[data-admin-tab]').forEach((button) => {
@@ -362,15 +380,17 @@
             byId('content-list-panel').classList.toggle('hidden', !isContentTab);
             byId('approval-row').classList.toggle('hidden', !isContentTab);
             byId('save-content-button').classList.toggle('hidden', !isContentTab);
+            byId('save-branding-button').classList.toggle('hidden', tab !== 'branding');
             byId('delete-content-button').classList.toggle('hidden', !isContentTab || !editingId);
             byId('admin-list-heading').textContent = isContentTab ? `បញ្ជី${contentTabs[tab].label}` : tab === 'branding' ? 'Branding វេបសាយ' : 'Telegram';
+            if (isContentTab && !editingId) byId('editor-approved').checked = currentRole === 'owner' || currentRole === 'admin';
             if (isContentTab) loadContent();
         }
 
         function clearEditor() {
             editingId = null;
             byId('editor-heading').textContent = `បង្កើត${contentTabs[activeAdminTab]?.label || 'មាតិកា'}ថ្មី`;
-            byId('editor-approved').checked = false;
+            byId('editor-approved').checked = currentRole === 'owner' || currentRole === 'admin';
             byId('delete-content-button').classList.add('hidden');
             byId('civ-upload-input').value = '';
             updateCivilizationUploadStatus();
@@ -516,6 +536,49 @@
         byId('new-content-button').addEventListener('click', clearEditor);
         byId('list-new-content-button').addEventListener('click', clearEditor);
         byId('civ-upload-input').addEventListener('change', () => updateCivilizationUploadStatus());
+        byId('branding-logo-file').addEventListener('change', () => {
+            const file = byId('branding-logo-file').files?.[0];
+            byId('branding-logo-status').textContent = file ? `បានជ្រើសរើស៖ ${file.name}` : 'រូបភាពអតិបរមា 2 MB។';
+        });
+
+        byId('save-branding-button').addEventListener('click', async () => {
+            const saveButton = byId('save-branding-button');
+            let uploadedPath = null;
+            saveButton.disabled = true;
+            try {
+                const logoFile = byId('branding-logo-file').files?.[0];
+                let siteLogo = byId('branding-logo').value.trim();
+                if (!byId('branding-name').value.trim()) throw new Error('សូមបញ្ចូលឈ្មោះវេបសាយ។');
+                if (logoFile) {
+                    if (!allowedImageTypes.has(logoFile.type)) throw new Error('ប្រភេទរូបភាពឡូហ្គោមិនគាំទ្រ។');
+                    if (logoFile.size > maxBrandingLogoSize) throw new Error('រូបឡូហ្គោត្រូវតែតូចជាង 2 MB។');
+                    const token = window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+                    const safeName = logoFile.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-100) || 'site-logo';
+                    uploadedPath = `${currentUser.id}/${token}-${safeName}`;
+                    const { error } = await db.storage.from(brandingBucket).upload(uploadedPath, logoFile, { contentType: logoFile.type, upsert: false });
+                    if (error) throw error;
+                    siteLogo = db.storage.from(brandingBucket).getPublicUrl(uploadedPath).data.publicUrl;
+                }
+                if (siteLogo && new URL(siteLogo).protocol !== 'https:') throw new Error('URL ឡូហ្គោត្រូវចាប់ផ្តើមដោយ HTTPS។');
+                const value = {
+                    siteName: byId('branding-name').value.trim(),
+                    siteLogo,
+                    heroTitle: byId('branding-hero').value.trim(),
+                    heroDesc: byId('branding-description').value.trim()
+                };
+                const { error } = await db.from('site_settings').upsert({ key: 'branding', value, updated_by: currentUser.id }, { onConflict: 'key' });
+                if (error) throw error;
+                byId('branding-logo').value = siteLogo;
+                byId('branding-logo-file').value = '';
+                byId('branding-logo-status').textContent = 'Branding ត្រូវបានរក្សាទុក និងបង្ហោះរួចហើយ។';
+                showMessage(byId('workspace-message'), 'បានរក្សាទុក Branding។ សូម refresh វេបសាយសាធារណៈ។', 'success');
+            } catch (error) {
+                if (uploadedPath) await db.storage.from(brandingBucket).remove([uploadedPath]);
+                showMessage(byId('workspace-message'), error.message || 'រក្សាទុក Branding មិនបានសម្រេច។', 'error');
+            } finally {
+                saveButton.disabled = false;
+            }
+        });
 
         byId('save-content-button').addEventListener('click', async () => {
             const saveButton = byId('save-content-button');

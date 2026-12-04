@@ -14,6 +14,13 @@ create table if not exists public.content_items (
     updated_at timestamptz not null default now()
 );
 
+create table if not exists public.site_settings (
+    key text primary key,
+    value jsonb not null,
+    updated_by uuid references auth.users (id) on delete set null,
+    updated_at timestamptz not null default now()
+);
+
 create index if not exists content_items_public_idx
     on public.content_items (content_type, created_at)
     where approved = true;
@@ -44,14 +51,23 @@ create trigger content_items_set_updated_at
 before update on public.content_items
 for each row execute function public.set_content_updated_at();
 
+drop trigger if exists site_settings_set_updated_at on public.site_settings;
+create trigger site_settings_set_updated_at
+before update on public.site_settings
+for each row execute function public.set_content_updated_at();
+
 alter table public.app_roles enable row level security;
 alter table public.content_items enable row level security;
+alter table public.site_settings enable row level security;
 
 revoke all on public.app_roles from anon, authenticated;
 revoke all on public.content_items from anon, authenticated;
+revoke all on public.site_settings from anon, authenticated;
 grant select on public.app_roles to authenticated;
 grant select on public.content_items to anon, authenticated;
 grant insert, update, delete on public.content_items to authenticated;
+grant select on public.site_settings to anon, authenticated;
+grant insert, update on public.site_settings to authenticated;
 
 drop policy if exists "users read own role" on public.app_roles;
 create policy "users read own role"
@@ -83,6 +99,17 @@ create policy "contributors submit questions"
         and approved = false
         and created_by = auth.uid()
     );
+
+drop policy if exists "visitors read site settings" on public.site_settings;
+create policy "visitors read site settings"
+    on public.site_settings for select to anon, authenticated
+    using (true);
+
+drop policy if exists "admins manage site settings" on public.site_settings;
+create policy "admins manage site settings"
+    on public.site_settings for all to authenticated
+    using (public.current_app_role() in ('owner', 'admin'))
+    with check (public.current_app_role() in ('owner', 'admin'));
 
 -- After creating the owner's account, run this once with the real account email:
 -- insert into public.app_roles (user_id, role)
