@@ -80,6 +80,7 @@ create policy "Admins upload civilization images"
     on storage.objects for insert to authenticated
     with check (
         bucket_id = 'civilization-images'
+        and public.is_site_owner()
         and public.current_app_role() in ('owner', 'admin')
     );
 
@@ -88,10 +89,12 @@ create policy "Admins update civilization images"
     on storage.objects for update to authenticated
     using (
         bucket_id = 'civilization-images'
+        and public.is_site_owner()
         and public.current_app_role() in ('owner', 'admin')
     )
     with check (
         bucket_id = 'civilization-images'
+        and public.is_site_owner()
         and public.current_app_role() in ('owner', 'admin')
     );
 
@@ -100,6 +103,7 @@ create policy "Admins delete civilization images"
     on storage.objects for delete to authenticated
     using (
         bucket_id = 'civilization-images'
+        and public.is_site_owner()
         and public.current_app_role() in ('owner', 'admin')
     );
 
@@ -113,6 +117,7 @@ create policy "Admins upload site assets"
     on storage.objects for insert to authenticated
     with check (
         bucket_id = 'site-assets'
+        and public.is_site_owner()
         and public.current_app_role() in ('owner', 'admin')
     );
 
@@ -121,10 +126,12 @@ create policy "Admins update site assets"
     on storage.objects for update to authenticated
     using (
         bucket_id = 'site-assets'
+        and public.is_site_owner()
         and public.current_app_role() in ('owner', 'admin')
     )
     with check (
         bucket_id = 'site-assets'
+        and public.is_site_owner()
         and public.current_app_role() in ('owner', 'admin')
     );
 
@@ -133,5 +140,6 @@ create policy "Admins delete site assets"
     on storage.objects for delete to authenticated
     using (
         bucket_id = 'site-assets'
+        and public.is_site_owner()
         and public.current_app_role() in ('owner', 'admin')
     );

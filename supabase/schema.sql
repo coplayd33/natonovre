@@ -35,6 +35,21 @@ as $$
     select role from public.app_roles where user_id = auth.uid()
 $$;
 
+create or replace function public.is_site_owner()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, auth, pg_temp
+as $$
+    select exists (
+        select 1
+        from auth.users
+        where id = auth.uid()
+          and lower(email) = 'swen93562@gmail.com'
+    )
+$$;
+
 create or replace function public.set_content_updated_at()
 returns trigger
 language plpgsql
@@ -82,13 +97,13 @@ create policy "visitors read approved content"
 drop policy if exists "admins read all content" on public.content_items;
 create policy "admins read all content"
     on public.content_items for select to authenticated
-    using (public.current_app_role() in ('owner', 'admin'));
+    using (public.is_site_owner() and public.current_app_role() in ('owner', 'admin'));
 
 drop policy if exists "admins manage all content" on public.content_items;
 create policy "admins manage all content"
     on public.content_items for all to authenticated
-    using (public.current_app_role() in ('owner', 'admin'))
-    with check (public.current_app_role() in ('owner', 'admin'));
+    using (public.is_site_owner() and public.current_app_role() in ('owner', 'admin'))
+    with check (public.is_site_owner() and public.current_app_role() in ('owner', 'admin'));
 
 drop policy if exists "contributors submit questions" on public.content_items;
 create policy "contributors submit questions"
@@ -108,8 +123,8 @@ create policy "visitors read site settings"
 drop policy if exists "admins manage site settings" on public.site_settings;
 create policy "admins manage site settings"
     on public.site_settings for all to authenticated
-    using (public.current_app_role() in ('owner', 'admin'))
-    with check (public.current_app_role() in ('owner', 'admin'));
+    using (public.is_site_owner() and public.current_app_role() in ('owner', 'admin'))
+    with check (public.is_site_owner() and public.current_app_role() in ('owner', 'admin'));
 
 -- After creating the owner's account, run this once with the real account email:
 -- insert into public.app_roles (user_id, role)

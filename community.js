@@ -39,11 +39,6 @@
             ? `<img class="community-avatar ${sizeClass}" src="${escape(src)}" alt="${escape(profile?.display_name || 'Profile')}" loading="lazy">`
             : `<div class="community-avatar community-avatar-placeholder ${sizeClass}" aria-hidden="true"><i class="fa-solid fa-user"></i></div>`;
     };
-    const siteBrandMarkup = () => {
-        const branding = window.NATO_SITE_BRANDING || {};
-        const logo = safeImage(branding.siteLogo) || safeImage('./images/ឡូហ្គោ PLALR ជាមួយពពុះជជែក.png');
-        return `<div class="community-profile-brand"><img src="${escape(logo)}" alt="${escape(branding.siteName || 'Nato Novex')}" loading="lazy"></div>`;
-    };
 
     function getClient() {
         if (client) return client;
@@ -289,7 +284,6 @@
             const bg = profileBackground(profile.profile_background);
             modalBody.innerHTML = `
                 <div class="community-profile-banner community-bg-${bg}">
-                    ${siteBrandMarkup()}
                     <div class="community-row">${profileImage(profile)}<div><div class="community-person-name">${escape(profile.display_name)}</div><div class="community-username">@${escape(profile.username)}</div></div></div>
                     <p class="community-bio">${escape(profile.bio || 'មិនទាន់មានព័ត៌មានណែនាំ។')}</p>
                 </div>
@@ -337,7 +331,6 @@
         modalBody.innerHTML = `
             <div class="community-profile-page">
                 <div class="community-profile-banner community-bg-${profileBackground(p.profile_background)}">
-                    ${siteBrandMarkup()}
                     <div class="community-profile-heading">
                         ${profileImage(p)}
                         <div class="community-profile-identity"><div class="community-person-name">${escape(p.display_name)}</div><div class="community-username">@${escape(p.username)}</div></div>
@@ -424,7 +417,7 @@
         });
         document.getElementById('community-profile-form').addEventListener('submit', saveOwnProfile);
         document.getElementById('community-find-friend').addEventListener('submit', findFriend);
-        document.querySelectorAll('[data-social-tab]').forEach((button) => {
+        document.querySelectorAll('[data-social_tab]').forEach((button) => {
             button.addEventListener('click', () => switchSocialTab(button.dataset.socialTab));
         });
         document.getElementById('refresh-notifications').addEventListener('click', loadNotifications);
@@ -476,20 +469,26 @@
             const fileId = window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
             uploadedAvatarPath = `${session.user.id}/${fileId}.${extension}`;
             setFeedback('កំពុងអាប់ឡូតរូប Profile…');
-            const { error: uploadError } = await db.storage.from(avatarBucket).upload(uploadedAvatarPath, avatarFile, {
-                contentType: avatarFile.type,
-                upsert: false
-            });
+            let uploadError;
+            try {
+                ({ error: uploadError } = await db.storage.from(avatarBucket).upload(uploadedAvatarPath, avatarFile, {
+                    contentType: avatarFile.type,
+                    upsert: false
+                }));
+            } catch (error) {
+                if (saveButton) saveButton.disabled = false;
+                return setFeedback(`ភ្ជាប់ទៅកន្លែងរក្សារូបមិនបាន៖ ${error.message || 'សូមពិនិត្យ internet ហើយសាកម្ដងទៀត។'}`, 'error');
+            }
             if (uploadError) {
                 if (saveButton) saveButton.disabled = false;
                 const message = `${uploadError.message || ''} ${uploadError.statusCode || ''}`.toLowerCase();
                 if (message.includes('bucket') || message.includes('not found')) {
                     return setFeedback('មិនទាន់បង្កើត profile-avatars bucket ទេ។ សូម run supabase/storage_setup.sql ក្នុង Supabase SQL Editor។', 'error');
                 }
-                if (message.includes('row-level') || message.includes('permission') || message.includes('unauthorized')) {
-                    return setFeedback('Storage មិនអនុញ្ញាតឲ្យអាប់ឡូត។ សូម run supabase/storage_setup.sql ម្ដងទៀត ដើម្បីដាក់ policies។', 'error');
+                if (message.includes('row-level') || message.includes('permission') || message.includes('unauthorized') || message.includes('policy')) {
+                    return setFeedback('Storage policy មិនអនុញ្ញាតឲ្យអ្នកអាប់ឡូតរូប Profile។ សូម run supabase/storage_setup.sql ចុងក្រោយបន្តិចម្តងទៀត។', 'error');
                 }
-                return setFeedback(`អាប់ឡូតរូបមិនបាន៖ ${uploadError.message}`, 'error');
+                return setFeedback(`អាប់ឡូតរូបមិនបាន៖ ${uploadError.message || 'Unknown storage error'} (បើមាន bucket រួចហើយ សូមពិនិត្យ Storage policy និង folder ដោយ ID របស់អ្នក)`, 'error');
             }
             avatarUrl = db.storage.from(avatarBucket).getPublicUrl(uploadedAvatarPath).data.publicUrl;
         }
@@ -932,12 +931,14 @@
         if (!db) return;
         db.auth.getSession().then(({ data }) => {
             session = data.session;
+            window.updateAdminEntryVisibility?.(session?.user || null);
             if (session) fetchProfile(session.user.id).then(profile => { ownProfile = profile; renderAccountButton(); }).catch(() => renderAccountButton());
             else renderAccountButton();
         });
         db.auth.onAuthStateChange((_event, newSession) => {
             setTimeout(async () => {
                 session = newSession;
+                window.updateAdminEntryVisibility?.(session?.user || null);
                 ownProfile = session ? await fetchProfile(session.user.id).catch(() => null) : null;
                 renderAccountButton();
                 if (activeCommentArticleKey && document.getElementById('article-comments-drawer')?.classList.contains('is-open')) {
