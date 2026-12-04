@@ -6,6 +6,9 @@
     let modalBody = null;
     let avatarPreviewUrl = null;
     let activeCommentArticleKey = null;
+    let commentReplyTarget = null;
+    let commentAttachmentFile = null;
+    let commentAttachmentPreviewUrl = null;
     let activeSocialTab = 'profile';
     let activeGroupId = null;
     let pendingSocialTab = null;
@@ -849,45 +852,48 @@
         const db = getClient();
         if (!db) return panel.innerHTML = statusMarkup('មិនទាន់កំណត់ Supabase key ត្រឹមត្រូវ។', 'error');
         const { data: comments, error } = await db.from('article_comments')
-            .select('id,user_id,body,created_at')
-            .eq('article_key', String(articleKey))
-            .eq('is_hidden', false)
-            .order('created_at', { ascending: true })
-            .limit(100);
-        if (error) return panel.innerHTML = statusMarkup('ត្រូវដំណើរការ supabase/community.sql មុនបើក comments។', 'error');
-        const userIds = [...new Set((comments || []).map(comment => comment.user_id))];
-        let profiles = [];
-        if (userIds.length) {
-            const { data } = await db.from('profiles').select('user_id,username,display_name,avatar_url,profile_background').in('user_id', userIds);
-            profiles = data || [];
-        }
-        const byId = new Map(profiles.map(profile => [profile.user_id, profile]));
-        const commentHtml = (comments || []).map(comment => {
+            .select('id,user_id,parent_id,image_url,body,created_at')
+            .eq('article_key', String(articleKey)).eq('is_hidden', false)
+            .order('created_at', { ascending: true }).limit(200);
+        if (error) return panel.innerHTML = statusMarkup('សូមដំណើរការ supabase/community.sql និង storage_setup.sql។', 'error');
+        const rows = comments || [];
+        const userIds = [...new Set(rows.map(comment => comment.user_id))];
+        const { data: profiles } = userIds.length
+            ? await db.from('profiles').select('user_id,username,display_name,avatar_url,profile_background').in('user_id', userIds)
+            : { data: [] };
+        const byId = new Map((profiles || []).map(profile => [profile.user_id, profile]));
+        const ids = rows.map(comment => comment.id);
+        const { data: reactionRows } = ids.length
+            ? await db.from('article_comment_reactions').select('comment_id,user_id,emoji').in('comment_id', ids)
+            : { data: [] };
+        const reactionMap = new Map();
+        (reactionRows || []).forEach(reaction => {
+            const map = reactionMap.get(reaction.comment_id) || new Map();
+            map.set(reaction.emoji, (map.get(reaction.emoji) || 0) + 1);
+            reactionMap.set(reaction.comment_id, map);
+        });
+        const renderComment = comment => {
             const profile = byId.get(comment.user_id);
             const date = new Intl.DateTimeFormat('km-KH', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(comment.created_at));
             const canDelete = session?.user?.id === comment.user_id;
-            return `<article class="community-comment">${profileImage(profile)}<div class="community-comment-main"><div class="community-comment-meta"><button type="button" data-profile-id="${escape(comment.user_id)}">${escape(profile?.display_name || 'សមាជិក')}</button><span class="community-username">@${escape(profile?.username || '')}</span><time>${escape(date)}</time>${canDelete ? `<button class="community-button danger" type="button" data-delete-comment="${escape(comment.id)}">លុប</button>` : ''}</div><p class="community-comment-body">${escape(comment.body)}</p></div></article>`;
-        }).join('');
-        document.getElementById('article-comments-title').textContent = `មតិយោបល់ (${(comments || []).length})`;
-        panel.innerHTML = `
-            <div class="community-list">${commentHtml || '<p class="community-username">មិនទាន់មានមតិយោបល់ទេ។</p>'}</div>
-            ${session ? `<form id="article-comment-form" class="community-comment-form"><textarea id="article-comment-text" maxlength="1500" required placeholder="សរសេរមតិរបស់អ្នក…"></textarea><button class="community-button" type="submit"><i class="fa-solid fa-paper-plane"></i> ផ្ញើ</button></form>` : '<button id="comment-sign-in" class="community-button secondary" type="button"><i class="fa-brands fa-google"></i> ចូល Google ដើម្បីបញ្ចេញមតិ</button>'}
-            <div id="article-comment-feedback"></div>
-        `;
+            const counts = reactionMap.get(comment.id) || new Map();
+            const reactionButtons = [...counts].map(([emoji, count]) => `<button type="button" class="community-comment-action" data-react-comment="${escape(comment.id)}" data-react-emoji="${escape(emoji)}">${escape(emoji)} ${count}</button>`).join('');
+            return `<article class="community-comment ${comment.parent_id ? 'is-reply' : ''}">${profileImage(profile)}<div class="community-comment-main"><div class="community-comment-meta"><button type="button" data-profile-id="${escape(comment.user_id)}">${escape(profile?.display_name || 'សមាជិក')}</button><span class="community-username">@${escape(profile?.username || '')}</span><time>${escape(date)}</time>${canDelete ? `<button type="button" class="community-comment-action" data-delete-comment="${escape(comment.id)}">លុប</button>` : ''}</div><p class="community-comment-body">${escape(comment.body)}</p>${comment.image_url ? `<img class="community-comment-image" src="${escape(comment.image_url)}" alt="រូបភ្ជាប់មតិ" loading="lazy">` : ''}<div class="community-comment-actions">${session ? `<button type="button" class="community-comment-action" data-reply-comment="${escape(comment.id)}" data-reply-name="${escape(profile?.display_name || 'សមាជិក')}"><i class="fa-solid fa-reply"></i> ឆ្លើយតប</button><button type="button" class="community-comment-action" data-open-reactions="${escape(comment.id)}">😀 ប្រតិកម្ម</button>` : ''}${reactionButtons}</div></div></article>`;
+        };
+        const roots = rows.filter(comment => !comment.parent_id);
+        const commentHtml = roots.map(root => renderComment(root) + rows.filter(comment => comment.parent_id === root.id).map(renderComment).join('')).join('') || '<p class="community-username">មិនទាន់មានមតិយោបល់ទេ។</p>';
+        document.getElementById('article-comments-title').textContent = `មតិយោបល់ (${rows.length})`;
+        panel.innerHTML = `<div class="community-list">${commentHtml}</div>${session ? `<div class="community-comment-composer"><form id="article-comment-form" class="community-comment-form">${commentReplyTarget ? `<div class="community-replying-to">កំពុងឆ្លើយតប <strong>${escape(commentReplyTarget.name)}</strong> <button type="button" id="cancel-comment-reply">បោះបង់</button></div>` : ''}<textarea id="article-comment-text" maxlength="1500" required placeholder="សរសេរមតិរបស់អ្នក…"></textarea><button class="community-button" type="submit" aria-label="ផ្ញើមតិ"><i class="fa-solid fa-paper-plane"></i></button></form><div class="community-comment-tools"><label class="community-tool-button" title="ជ្រើសរូប"><i class="fa-solid fa-image"></i><input id="article-comment-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif"></label><label class="community-tool-button" title="ថតរូប"><i class="fa-solid fa-camera"></i><input id="article-comment-camera-file" type="file" accept="image/*" capture="environment"></label></div><div id="article-comment-preview" class="community-comment-preview"></div></div>` : '<button id="comment-sign-in" class="community-button secondary" type="button"><i class="fa-brands fa-google"></i> ចូល Google ដើម្បីបញ្ចេញមតិ</button>'}<div id="article-comment-feedback"></div><div id="comment-reaction-picker" class="community-reaction-picker">${['❤️','😂','😮','😢','👍','🔥'].map(emoji => `<button type="button" data-pick-reaction="${emoji}">${emoji}</button>`).join('')}</div>`;
         bindProfileLinks(panel);
         panel.querySelector('#comment-sign-in')?.addEventListener('click', () => { closeArticleCommentsDrawer(); renderSignedOut(); });
         panel.querySelectorAll('[data-delete-comment]').forEach(button => button.addEventListener('click', () => deleteComment(button.dataset.deleteComment, articleKey)));
-        panel.querySelector('#article-comment-form')?.addEventListener('submit', async (event) => {
-            event.preventDefault();
-            const body = document.getElementById('article-comment-text').value.trim();
-            const { error: insertError } = await db.from('article_comments').insert({ article_key: String(articleKey), user_id: session.user.id, body });
-            if (insertError) {
-                const feedback = document.getElementById('article-comment-feedback');
-                if (feedback) feedback.innerHTML = statusMarkup(insertError.message, 'error');
-                return;
-            }
-            await openArticleComments(articleKey);
-        });
+        panel.querySelectorAll('[data-reply-comment]').forEach(button => button.addEventListener('click', () => { commentReplyTarget = { id: button.dataset.replyComment, name: button.dataset.replyName }; openArticleComments(articleKey); }));
+        panel.querySelector('#cancel-comment-reply')?.addEventListener('click', () => { commentReplyTarget = null; openArticleComments(articleKey); });
+        panel.querySelectorAll('[data-open-reactions]').forEach(button => button.addEventListener('click', () => { const picker = panel.querySelector('#comment-reaction-picker'); picker.dataset.commentId = button.dataset.openReactions; picker.classList.toggle('is-open'); }));
+        panel.querySelectorAll('[data-react-comment]').forEach(button => button.addEventListener('click', () => toggleCommentReaction(button.dataset.reactComment, button.dataset.reactEmoji, articleKey)));
+        panel.querySelectorAll('[data-pick-reaction]').forEach(button => button.addEventListener('click', () => toggleCommentReaction(panel.querySelector('#comment-reaction-picker').dataset.commentId, button.dataset.pickReaction, articleKey)));
+        [panel.querySelector('#article-comment-image-file'), panel.querySelector('#article-comment-camera-file')].filter(Boolean).forEach(input => input.addEventListener('change', event => previewCommentAttachment(event, articleKey)));
+        panel.querySelector('#article-comment-form')?.addEventListener('submit', event => sendArticleComment(event, articleKey));
     }
 
     async function deleteComment(commentId, articleKey) {
@@ -929,11 +935,12 @@
         ensureMobileSocialNav();
         const db = getClient();
         if (!db) return;
-        db.auth.getSession().then(({ data }) => {
+        db.auth.getSession().then(async ({ data }) => {
             session = data.session;
             window.updateAdminEntryVisibility?.(session?.user || null);
-            if (session) fetchProfile(session.user.id).then(profile => { ownProfile = profile; renderAccountButton(); }).catch(() => renderAccountButton());
-            else renderAccountButton();
+            ownProfile = session ? await fetchProfile(session.user.id).catch(() => null) : null;
+            renderAccountButton();
+            if (session) await requireProfileOnboarding();
         });
         db.auth.onAuthStateChange((_event, newSession) => {
             setTimeout(async () => {
@@ -941,6 +948,7 @@
                 window.updateAdminEntryVisibility?.(session?.user || null);
                 ownProfile = session ? await fetchProfile(session.user.id).catch(() => null) : null;
                 renderAccountButton();
+                if (session) await requireProfileOnboarding();
                 if (activeCommentArticleKey && document.getElementById('article-comments-drawer')?.classList.contains('is-open')) {
                     openArticleComments(activeCommentArticleKey);
                 }
@@ -954,6 +962,21 @@
                 }
             }, 0);
         });
+    }
+
+    function profileNeedsOnboarding(profile) {
+        if (!profile) return true;
+        return /^member_|^user_/i.test(profile.username || '') || !profile.display_name || profile.display_name === 'សមាជិក' || !safeImage(profile.avatar_url);
+    }
+
+    async function requireProfileOnboarding() {
+        if (!session) return;
+        ownProfile = ownProfile || await fetchProfile(session.user.id).catch(() => null);
+        if (profileNeedsOnboarding(ownProfile)) {
+            await renderOwnProfile();
+            openProfileSettings();
+            setFeedback('សូមដាក់ឈ្មោះ រូប Profile និង Username មុនចូលប្រើសហគមន៍។', 'error');
+        }
     }
 
     window.renderArticleComments = renderArticleComments;

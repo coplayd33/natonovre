@@ -16,7 +16,9 @@ create table if not exists public.article_comments (
     user_id uuid not null references public.profiles (user_id) on delete cascade,
     body text not null check (char_length(trim(body)) between 1 and 1500),
     is_hidden boolean not null default false,
-    created_at timestamptz not null default now()
+    created_at timestamptz not null default now(),
+    parent_id uuid references public.article_comments(id) on delete cascade,
+    image_url text
 );
 
 create index if not exists article_comments_public_idx
@@ -397,3 +399,26 @@ drop trigger if exists social_group_message_notify on public.social_group_messag
 create trigger social_group_message_notify
 after insert on public.social_group_messages
 for each row execute function public.notify_group_message();
+
+create table if not exists public.article_comment_reactions (
+    comment_id uuid not null references public.article_comments(id) on delete cascade,
+    user_id uuid not null references public.profiles(user_id) on delete cascade,
+    emoji text not null check (char_length(emoji) between 1 and 16),
+    created_at timestamptz not null default now(),
+    primary key (comment_id, user_id, emoji)
+);
+
+create index if not exists article_comments_parent_idx on public.article_comments(parent_id, created_at);
+alter table public.article_comment_reactions enable row level security;
+revoke all on public.article_comment_reactions from anon, authenticated;
+grant select on public.article_comment_reactions to anon, authenticated;
+grant insert, delete on public.article_comment_reactions to authenticated;
+
+drop policy if exists "comment reactions are public" on public.article_comment_reactions;
+create policy "comment reactions are public" on public.article_comment_reactions for select to anon, authenticated using (true);
+
+drop policy if exists "users react to comments as themselves" on public.article_comment_reactions;
+create policy "users react to comments as themselves" on public.article_comment_reactions for insert to authenticated with check (user_id = auth.uid());
+
+drop policy if exists "users remove their own reactions" on public.article_comment_reactions;
+create policy "users remove their own reactions" on public.article_comment_reactions for delete to authenticated using (user_id = auth.uid());
