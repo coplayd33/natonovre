@@ -12,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Font Awesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./admin-portal/config.js"></script>
 
     <script>
         tailwind.config = {
@@ -1768,6 +1770,9 @@
                 hint: 'រក f\'(x) = 3x² - 8x + 5 រួចជំនួស x = 2 ចូល។',
                 solution: 'ជំហានទី ១៖ គណនា f\'(x) = 3x² - 8x + 5\nជំហានទី ២៖ ជំនួស x = 2 ចូល f\'(2) = 3(2)² - 8(2) + 5\nជំហានទី ៣៖ f\'(2) = 12 - 16 + 5 = 1'
             },
+        ];
+
+        const DEFAULT_CIVILIZATION = [
             {
                 id: 'civ_1',
                 title: 'ប្រាសាទអង្គរវត្ត និងសំណង់អង្គរ',
@@ -1873,7 +1878,7 @@
                 mathExercises = sm ? JSON.parse(sm) : [...DEFAULT_MATH_EXERCISES];
 
                 const sc = localStorage.getItem(STORAGE_KEYS.CIVILIZATION);
-                civilizations = sc ? JSON.parse(sc) : [...DEFAULT_CIVILIZATION];
+                civilizations = sc ? JSON.parse(sc) : (typeof DEFAULT_CIVILIZATION !== 'undefined' ? [...DEFAULT_CIVILIZATION] : []);
 
                 const ss = localStorage.getItem(STORAGE_KEYS.SETTINGS);
                 settings = ss ? { ...DEFAULT_SETTINGS, ...JSON.parse(ss) } : { ...DEFAULT_SETTINGS };
@@ -1903,7 +1908,7 @@
             } catch (e) {
                 questions = [...DEFAULT_QUESTIONS];
                 mathExercises = [...DEFAULT_MATH_EXERCISES];
-                civilizations = [...DEFAULT_CIVILIZATION];
+                civilizations = typeof DEFAULT_CIVILIZATION !== 'undefined' ? [...DEFAULT_CIVILIZATION] : [];
                 settings = { ...DEFAULT_SETTINGS };
                 telegramConfig = { ...DEFAULT_TELEGRAM };
             }
@@ -2941,6 +2946,94 @@
                 })
             });
             return res.json();
+        }
+
+        function mergeApprovedItems(existingItems, remoteItems, rowId) {
+            const itemsById = new Map(existingItems.map(item => [String(item.id), item]));
+            remoteItems.forEach(row => {
+                const item = row.data && typeof row.data === 'object' ? { ...row.data } : null;
+                if (!item) return;
+                if (item.id === undefined || item.id === null) item.id = rowId(row);
+                itemsById.set(String(item.id), item);
+            });
+            return [...itemsById.values()];
+        }
+
+        function escapeHTML(value) {
+            return String(value ?? '').replace(/[&<>"']/g, character => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[character]);
+        }
+
+        function safeImageURL(value) {
+            const url = String(value || '').trim();
+            if (/^data:image\/(?:png|jpeg|gif|webp);base64,[a-z0-9+/]+=*$/i.test(url)) return url;
+            try {
+                const parsed = new URL(url, location.href);
+                return parsed.protocol === 'https:' ? parsed.href : '';
+            } catch (error) {
+                return '';
+            }
+        }
+
+        async function loadApprovedContentFromCloud() {
+            const config = window.SUPABASE_CONFIG || {};
+            const key = config.anonKey;
+            let safeBrowserKey = typeof key === 'string' && key.startsWith('sb_publishable_');
+            if (!safeBrowserKey && typeof key === 'string') {
+                try {
+                    const payloadPart = key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+                    const payload = JSON.parse(atob(payloadPart.padEnd(payloadPart.length + (4 - payloadPart.length % 4) % 4, '=')));
+                    safeBrowserKey = payload.role === 'anon';
+                } catch (error) {}
+            }
+            if (!window.supabase || !config.url || !safeBrowserKey) return;
+
+            try {
+                const client = window.supabase.createClient(config.url, key);
+                const { data, error } = await client
+                    .from('content_items')
+                    .select('id,content_type,data')
+                    .eq('approved', true)
+                    .order('created_at', { ascending: true })
+                    .limit(500);
+                if (error) throw error;
+
+                const published = data || [];
+                questions = mergeApprovedItems(questions, published.filter(row => row.content_type === 'quiz'), row => `q_${row.id}`);
+                mathExercises = mergeApprovedItems(mathExercises, published.filter(row => row.content_type === 'math'), row => `math_${row.id}`);
+                civilizations = mergeApprovedItems(civilizations, published.filter(row => row.content_type === 'civilization'), row => `civ_${row.id}`);
+
+                if (published.length) {
+                    saveQuestionsToStorage();
+                    saveMathToStorage();
+                    saveCivToStorage();
+                }
+
+                if (!document.getElementById('view-quiz').classList.contains('hidden')) initQuizSession();
+                if (!document.getElementById('view-math').classList.contains('hidden')) renderMathExercisesList();
+                if (!document.getElementById('view-civilization').classList.contains('hidden')) renderCivilizationList();
+            } catch (error) {
+                console.warn('Could not load approved Supabase content; keeping local content.', error.message);
+            }
+        }
+
+        async function initializePublicApp() {
+            loadAppState();
+            updateStarDisplays();
+            renderMathToolbars();
+            switchView('home');
+            await loadApprovedContentFromCloud();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializePublicApp, { once: true });
+        } else {
+            initializePublicApp();
         }
     </script>
 </body>
