@@ -16,9 +16,7 @@ create table if not exists public.article_comments (
     user_id uuid not null references public.profiles (user_id) on delete cascade,
     body text not null check (char_length(trim(body)) between 1 and 1500),
     is_hidden boolean not null default false,
-    created_at timestamptz not null default now(),
-    parent_id uuid references public.article_comments(id) on delete cascade,
-    image_url text
+    created_at timestamptz not null default now()
 );
 
 create index if not exists article_comments_public_idx
@@ -39,17 +37,6 @@ create table if not exists public.friend_requests (
 create index if not exists friend_requests_target_pending_idx
     on public.friend_requests (target_id, created_at desc)
     where status = 'pending';
-
-create table if not exists public.article_comment_reactions (
-    comment_id uuid not null references public.article_comments(id) on delete cascade,
-    user_id uuid not null references public.profiles(user_id) on delete cascade,
-    emoji text not null check (char_length(emoji) between 1 and 16),
-    created_at timestamptz not null default now(),
-    primary key (comment_id, user_id, emoji)
-);
-
-create index if not exists article_comments_parent_idx
-    on public.article_comments(parent_id, created_at);
 
 create or replace function public.set_profile_updated_at()
 returns trigger
@@ -136,7 +123,6 @@ grant execute on function public.respond_to_friend_request(uuid, boolean) to aut
 alter table public.profiles enable row level security;
 alter table public.article_comments enable row level security;
 alter table public.friend_requests enable row level security;
-alter table public.article_comment_reactions enable row level security;
 
 revoke all on public.profiles, public.article_comments, public.friend_requests from anon, authenticated;
 grant select on public.profiles to anon, authenticated;
@@ -144,7 +130,6 @@ grant insert, update on public.profiles to authenticated;
 grant select on public.article_comments to anon, authenticated;
 grant insert, update, delete on public.article_comments to authenticated;
 grant select, insert, delete on public.friend_requests to authenticated;
-grant select, insert, delete on public.article_comment_reactions to authenticated;
 
 drop policy if exists "profiles are publicly readable" on public.profiles;
 create policy "profiles are publicly readable"
