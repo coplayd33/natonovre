@@ -1,0 +1,420 @@
+(() => {
+    const config = window.SUPABASE_CONFIG || {};
+    let client = window.NATO_SUPABASE_CLIENT || null;
+    let session = null;
+    let ownProfile = null;
+    let modalBody = null;
+
+    const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[char]);
+    const safeImage = (value) => {
+        const url = String(value || '').trim();
+        if (/^data:image\/(?:png|jpeg|gif|webp);base64,[a-z0-9+/]+=*$/i.test(url)) return url;
+        try {
+            const parsed = new URL(url, location.href);
+            return parsed.protocol === 'https:' ? parsed.href : '';
+        } catch { return ''; }
+    };
+    const profileBackground = (value) => ['blue', 'mint', 'violet', 'rose', 'amber', 'slate'].includes(value) ? value : 'blue';
+    const statusMarkup = (text, type = '') => `<div class="community-status ${type}" role="status">${escape(text)}</div>`;
+    const profileImage = (profile, sizeClass = '') => {
+        const src = safeImage(profile?.avatar_url);
+        return src
+            ? `<img class="community-avatar ${sizeClass}" src="${escape(src)}" alt="${escape(profile?.display_name || 'Profile')}" loading="lazy">`
+            : `<div class="community-avatar community-avatar-placeholder ${sizeClass}" aria-hidden="true"><i class="fa-solid fa-user"></i></div>`;
+    };
+
+    function getClient() {
+        if (client) return client;
+        const key = config.anonKey;
+        let safeKey = typeof key === 'string' && key.startsWith('sb_publishable_');
+        if (!safeKey && typeof key === 'string') {
+            try {
+                const encoded = key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+                safeKey = JSON.parse(atob(encoded.padEnd(encoded.length + (4 - encoded.length % 4) % 4, '='))).role === 'anon';
+            } catch { safeKey = false; }
+        }
+        if (!window.supabase || !config.url || !safeKey) return null;
+        client = window.NATO_SUPABASE_CLIENT || window.supabase.createClient(config.url, key);
+        window.NATO_SUPABASE_CLIENT = client;
+        return client;
+    }
+
+    function ensureModal() {
+        if (document.getElementById('community-modal')) return;
+        document.body.insertAdjacentHTML('beforeend', `
+            <div id="community-modal" class="community-modal" aria-hidden="true">
+                <section class="community-dialog" role="dialog" aria-modal="true" aria-labelledby="community-modal-title">
+                    <header class="community-dialog-header">
+                        <h2 id="community-modal-title">គណនី</h2>
+                        <button class="community-close" type="button" data-community-close aria-label="បិទ"><i class="fa-solid fa-xmark"></i></button>
+                    </header>
+                    <div id="community-modal-body" class="community-dialog-body"></div>
+                </section>
+            </div>
+        `);
+        const modal = document.getElementById('community-modal');
+        modalBody = document.getElementById('community-modal-body');
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal || event.target.closest('[data-community-close]')) closeModal();
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+        });
+    }
+
+    function ensureAccountButton() {
+        if (document.getElementById('community-account-button')) return;
+        const header = document.querySelector('header .max-w-5xl');
+        const actions = header?.children[1];
+        if (!actions) return;
+        const button = document.createElement('button');
+        button.id = 'community-account-button';
+        button.type = 'button';
+        button.innerHTML = '<i class="fa-regular fa-user" aria-hidden="true"></i><span class="community-account-label">ចូលគណនី</span>';
+        button.addEventListener('click', () => openProfile(session?.user?.id || null));
+        const soundButton = document.getElementById('sound-toggle-btn');
+        actions.insertBefore(button, soundButton || null);
+    }
+
+    function showModal(title) {
+        ensureModal();
+        document.getElementById('community-modal-title').textContent = title;
+        const modal = document.getElementById('community-modal');
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('overflow-hidden');
+    }
+
+    function closeModal() {
+        const modal = document.getElementById('community-modal');
+        if (!modal) return;
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        if (!document.getElementById('civ-detail-modal')?.classList.contains('flex')) {
+            document.body.classList.remove('overflow-hidden');
+        }
+    }
+
+    function setFeedback(text, type = '') {
+        const box = document.getElementById('community-feedback');
+        if (box) box.innerHTML = statusMarkup(text, type);
+    }
+
+    function bindProfileLinks(root = modalBody) {
+        root?.querySelectorAll('[data-profile-id]').forEach((button) => {
+            button.addEventListener('click', () => openProfile(button.dataset.profileId));
+        });
+    }
+
+    async function signInWithGoogle() {
+        const db = getClient();
+        if (!db) return setFeedback('មិនទាន់កំណត់ Supabase config ត្រឹមត្រូវ។');
+        const { error } = await db.auth.signInWithOAuth({
+            provider: 'google',
+            options: { redirectTo: `${location.origin}${location.pathname}${location.search}` }
+        });
+        if (error) setFeedback(error.message, 'error');
+    }
+
+    function renderSignedOut() {
+        showModal('ចូលប្រើ Nato Novex');
+        modalBody.innerHTML = `
+            <div class="community-stack">
+                <p class="muted">ចូលដោយ Google ដើម្បីកែប្រវត្តិរូប បន្ថែមមិត្តភក្តិ និងសរសេរមតិលើអត្ថបទអរិយធម៌។</p>
+                <button id="community-google-login" class="community-button" type="button"><i class="fa-brands fa-google"></i> បន្តដោយ Google</button>
+                <p class="muted" style="font-size:12px;margin:0">បើ Google login មិនទាន់ដំណើរការ សូមកំណត់ Google provider និង Redirect URL ក្នុង Supabase Auth ជាមុន។</p>
+                <div id="community-feedback"></div>
+            </div>
+        `;
+        document.getElementById('community-google-login').addEventListener('click', signInWithGoogle);
+    }
+
+    async function fetchProfile(userId) {
+        const db = getClient();
+        if (!db || !userId) return null;
+        const { data, error } = await db.from('profiles')
+            .select('user_id,username,display_name,avatar_url,bio,profile_background,created_at')
+            .eq('user_id', userId).maybeSingle();
+        if (error) throw error;
+        return data;
+    }
+
+    async function openProfile(userId) {
+        if (!userId) return session ? renderOwnProfile() : renderSignedOut();
+        if (session && userId === session.user.id) return renderOwnProfile();
+        showModal('ប្រវត្តិរូប');
+        modalBody.innerHTML = '<p class="muted">កំពុងបើកប្រវត្តិរូប…</p>';
+        try {
+            const profile = await fetchProfile(userId);
+            if (!profile) throw new Error('រកមិនឃើញប្រវត្តិរូបនេះទេ។');
+            let relationship = null;
+            if (session) {
+                const db = getClient();
+                const [sent, received] = await Promise.all([
+                    db.from('friend_requests').select('id,status').eq('requester_id', session.user.id).eq('target_id', userId).maybeSingle(),
+                    db.from('friend_requests').select('id,status').eq('requester_id', userId).eq('target_id', session.user.id).maybeSingle()
+                ]);
+                relationship = sent.data?.status ? { ...sent.data, direction: 'sent' } : received.data?.status ? { ...received.data, direction: 'received' } : null;
+            }
+            const bg = profileBackground(profile.profile_background);
+            modalBody.innerHTML = `
+                <div class="community-profile-banner community-bg-${bg}">
+                    <div class="community-row">${profileImage(profile)}<div><div class="community-person-name">${escape(profile.display_name)}</div><div class="community-username">@${escape(profile.username)}</div></div></div>
+                    <p class="community-bio">${escape(profile.bio || 'មិនទាន់មានព័ត៌មានណែនាំ។')}</p>
+                </div>
+                <div class="community-dialog-body">
+                    ${!session ? '<button id="profile-sign-in" class="community-button secondary" type="button"><i class="fa-brands fa-google"></i> ចូល Google ដើម្បីបន្ថែមមិត្ត</button>' : relationship?.status === 'accepted' ? '<span class="community-status success">បានភ្ជាប់ជាមិត្តហើយ</span>' : relationship?.status === 'pending' && relationship.direction === 'sent' ? '<span class="community-status">បានផ្ញើសំណើមិត្តភាពរួចហើយ</span>' : relationship?.status === 'pending' ? '<button id="accept-profile-friend" class="community-button" type="button">ទទួលសំណើមិត្តភាព</button>' : '<button id="add-profile-friend" class="community-button" type="button"><i class="fa-solid fa-user-plus"></i> បន្ថែមមិត្ត</button>'}
+                    <div id="community-feedback"></div>
+                </div>
+            `;
+            document.getElementById('add-profile-friend')?.addEventListener('click', () => sendFriendRequest(userId));
+            document.getElementById('accept-profile-friend')?.addEventListener('click', () => answerFriendRequest(relationship.id, true, userId));
+            document.getElementById('profile-sign-in')?.addEventListener('click', signInWithGoogle);
+        } catch (error) {
+            modalBody.innerHTML = statusMarkup(error.message, 'error');
+        }
+    }
+
+    async function renderOwnProfile() {
+        showModal('ប្រវត្តិរូប និងការកំណត់');
+        modalBody.innerHTML = '<p class="muted">កំពុងបើកគណនី…</p>';
+        try {
+            ownProfile = await fetchProfile(session.user.id);
+            if (!ownProfile) {
+                const meta = session.user.user_metadata || {};
+                const username = `user_${session.user.id.replace(/-/g, '').slice(0, 10)}`;
+                const { error } = await getClient().from('profiles').upsert({
+                    user_id: session.user.id,
+                    username,
+                    display_name: String(meta.full_name || meta.name || 'សមាជិក').slice(0, 60)
+                }, { onConflict: 'user_id' });
+                if (error) throw error;
+                ownProfile = await fetchProfile(session.user.id);
+            }
+            renderOwnProfileForm();
+            await renderSocialLists();
+        } catch (error) {
+            modalBody.innerHTML = `${statusMarkup(error.message, 'error')}<button id="community-profile-retry" class="community-button secondary" type="button">ព្យាយាមម្ដងទៀត</button>`;
+            document.getElementById('community-profile-retry').addEventListener('click', renderOwnProfile);
+        }
+    }
+
+    function renderOwnProfileForm() {
+        const p = ownProfile;
+        modalBody.innerHTML = `
+            <div class="community-profile-banner community-bg-${profileBackground(p.profile_background)}">
+                <div class="community-row">${profileImage(p)}<div><div class="community-person-name">${escape(p.display_name)}</div><div class="community-username">@${escape(p.username)}</div></div></div>
+            </div>
+            <div class="community-dialog-body">
+                <form id="community-profile-form" class="community-stack">
+                    <div class="community-field"><label for="profile-name">ឈ្មោះបង្ហាញ</label><input id="profile-name" maxlength="60" required value="${escape(p.display_name)}"></div>
+                    <div class="community-field"><label for="profile-username">Username</label><input id="profile-username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required value="${escape(p.username)}"><small>ប្រើតែអក្សរ អក្សរលេខ និង _</small></div>
+                    <div class="community-field"><label for="profile-avatar">លីងរូប Profile</label><input id="profile-avatar" type="url" placeholder="https://..." value="${escape(p.avatar_url || '')}"></div>
+                    <div class="community-field"><label for="profile-background">ពណ៌ផ្ទៃ Profile</label><select id="profile-background"><option value="blue">ខៀវ</option><option value="mint">បៃតងស្រាល</option><option value="violet">ស្វាយស្រាល</option><option value="rose">ផ្កាឈូក</option><option value="amber">មាសស្រាល</option><option value="slate">ប្រផេះ</option></select></div>
+                    <div class="community-field"><label for="profile-bio">អំពីខ្ញុំ</label><textarea id="profile-bio" maxlength="180" placeholder="សរសេរណែនាំខ្លួនខ្លីៗ">${escape(p.bio || '')}</textarea></div>
+                    <div class="community-field"><label for="profile-password">ពាក្យសម្ងាត់ថ្មី (ទុកទទេបើមិនប្តូរ)</label><input id="profile-password" type="password" autocomplete="new-password" minlength="8" placeholder="យ៉ាងតិច 8 តួអក្សរ"></div>
+                    <button class="community-button" type="submit"><i class="fa-solid fa-floppy-disk"></i> រក្សាទុក Profile</button>
+                </form>
+                <div id="community-feedback"></div>
+                <h3 class="community-section-title">ស្វែងរកមិត្តដោយ Username</h3>
+                <form id="community-find-friend" class="community-row"><input id="friend-username" aria-label="Username មិត្ត" placeholder="ឧ. sokha_01"><button class="community-button" type="submit"><i class="fa-solid fa-magnifying-glass"></i> ស្វែងរក</button></form>
+                <div id="friend-search-result"></div>
+                <div id="community-social-lists"></div>
+                <button id="community-logout" class="community-button danger" type="button"><i class="fa-solid fa-arrow-right-from-bracket"></i> ចាកចេញ</button>
+            </div>
+        `;
+        document.getElementById('profile-background').value = profileBackground(p.profile_background);
+        document.getElementById('community-profile-form').addEventListener('submit', saveOwnProfile);
+        document.getElementById('community-find-friend').addEventListener('submit', findFriend);
+        document.getElementById('community-logout').addEventListener('click', async () => { await getClient().auth.signOut(); closeModal(); });
+    }
+
+    async function saveOwnProfile(event) {
+        event.preventDefault();
+        const username = document.getElementById('profile-username').value.trim();
+        const avatarUrl = document.getElementById('profile-avatar').value.trim();
+        if (avatarUrl && !safeImage(avatarUrl)) return setFeedback('រូប Profile ត្រូវប្រើលីង HTTPS ត្រឹមត្រូវ។', 'error');
+        const profile = {
+            user_id: session.user.id,
+            username,
+            display_name: document.getElementById('profile-name').value.trim(),
+            avatar_url: avatarUrl || null,
+            bio: document.getElementById('profile-bio').value.trim(),
+            profile_background: profileBackground(document.getElementById('profile-background').value)
+        };
+        const { error } = await getClient().from('profiles').upsert(profile, { onConflict: 'user_id' });
+        if (error) return setFeedback(error.message.includes('username') ? 'Username នេះប្រហែលមានអ្នកប្រើហើយ ឬទម្រង់មិនត្រឹមត្រូវ។' : error.message, 'error');
+        const newPassword = document.getElementById('profile-password').value;
+        if (newPassword) {
+            const { error: passwordError } = await getClient().auth.updateUser({ password: newPassword });
+            if (passwordError) return setFeedback(`Profile បានរក្សាទុក ប៉ុន្តែប្តូរពាក្យសម្ងាត់មិនបាន៖ ${passwordError.message}`, 'error');
+        }
+        ownProfile = profile;
+        setFeedback('បានរក្សាទុកប្រវត្តិរូបរួចរាល់។', 'success');
+        renderAccountButton();
+    }
+
+    async function findFriend(event) {
+        event.preventDefault();
+        const username = document.getElementById('friend-username').value.trim().replace(/^@/, '');
+        const result = document.getElementById('friend-search-result');
+        const { data, error } = await getClient().from('profiles')
+            .select('user_id,username,display_name,avatar_url,bio,profile_background')
+            .ilike('username', username).maybeSingle();
+        if (error) return result.innerHTML = statusMarkup(error.message, 'error');
+        if (!data) return result.innerHTML = statusMarkup('រកមិនឃើញ Username នេះទេ។');
+        result.innerHTML = profileCard(data, data.user_id === session.user.id ? 'នេះជា Profile របស់អ្នក។' : '');
+        bindProfileLinks(result);
+        result.querySelector('[data-open-profile]')?.addEventListener('click', () => openProfile(data.user_id));
+    }
+
+    function profileCard(profile, note = '') {
+        return `<div class="community-list-item">${profileImage(profile)}<div class="community-list-item-main"><button type="button" data-open-profile="${escape(profile.user_id)}">${escape(profile.display_name)}</button><div class="community-username">@${escape(profile.username)} ${escape(note)}</div></div></div>`;
+    }
+
+    async function renderSocialLists() {
+        const db = getClient();
+        const userId = session.user.id;
+        const [incoming, relations] = await Promise.all([
+            db.from('friend_requests').select('id,requester_id,created_at').eq('target_id', userId).eq('status', 'pending').order('created_at', { ascending: false }),
+            db.from('friend_requests').select('id,requester_id,target_id,status').or(`requester_id.eq.${userId},target_id.eq.${userId}`).eq('status', 'accepted')
+        ]);
+        const host = document.getElementById('community-social-lists');
+        if (incoming.error || relations.error) return host.innerHTML = statusMarkup((incoming.error || relations.error).message, 'error');
+        const incomingIds = (incoming.data || []).map(row => row.requester_id);
+        const friendIds = [...new Set((relations.data || []).map(row => row.requester_id === userId ? row.target_id : row.requester_id))];
+        const allIds = [...new Set([...incomingIds, ...friendIds])];
+        let profiles = [];
+        if (allIds.length) {
+            const { data, error } = await db.from('profiles').select('user_id,username,display_name,avatar_url,profile_background').in('user_id', allIds);
+            if (error) return host.innerHTML = statusMarkup(error.message, 'error');
+            profiles = data || [];
+        }
+        const byId = new Map(profiles.map(profile => [profile.user_id, profile]));
+        const requestsHtml = (incoming.data || []).map(row => {
+            const p = byId.get(row.requester_id);
+            return `<div class="community-list-item">${profileImage(p)}<div class="community-list-item-main"><button type="button" data-profile-id="${escape(row.requester_id)}">${escape(p?.display_name || 'សមាជិក')}</button><div class="community-username">@${escape(p?.username || '')}</div></div><div class="community-row"><button class="community-button" type="button" data-accept-request="${escape(row.id)}">ទទួល</button><button class="community-button danger" type="button" data-reject-request="${escape(row.id)}">បដិសេធ</button></div></div>`;
+        }).join('') || '<p class="community-username">គ្មានសំណើមិត្តថ្មីទេ។</p>';
+        const friendsHtml = friendIds.map(id => byId.get(id)).filter(Boolean).map(p => profileCard(p)).join('') || '<p class="community-username">មិនទាន់មានមិត្តភក្តិទេ។</p>';
+        host.innerHTML = `<h3 class="community-section-title">សំណើមិត្តភាព</h3><div class="community-list">${requestsHtml}</div><h3 class="community-section-title">មិត្តភក្តិ</h3><div class="community-list">${friendsHtml}</div>`;
+        host.querySelectorAll('[data-accept-request]').forEach(button => button.addEventListener('click', () => answerFriendRequest(button.dataset.acceptRequest, true)));
+        host.querySelectorAll('[data-reject-request]').forEach(button => button.addEventListener('click', () => answerFriendRequest(button.dataset.rejectRequest, false)));
+        bindProfileLinks(host);
+        host.querySelectorAll('[data-open-profile]').forEach(button => button.addEventListener('click', () => openProfile(button.dataset.openProfile)));
+    }
+
+    async function sendFriendRequest(targetId) {
+        const { error } = await getClient().from('friend_requests').insert({ requester_id: session.user.id, target_id: targetId });
+        if (error) return setFeedback(error.message.includes('duplicate') ? 'បានផ្ញើសំណើនេះរួចហើយ។' : error.message, 'error');
+        setFeedback('បានផ្ញើសំណើមិត្តភាព។', 'success');
+    }
+
+    async function answerFriendRequest(requestId, accept, returnTo) {
+        const { error } = await getClient().rpc('respond_to_friend_request', { p_request_id: requestId, p_accept: accept });
+        if (error) return setFeedback(error.message, 'error');
+        if (returnTo) return openProfile(returnTo);
+        await renderSocialLists();
+    }
+
+    async function openArticleComments(articleKey) {
+        const panel = document.getElementById('article-community');
+        if (!panel) return;
+        panel.innerHTML = '<h2 class="community-section-title">មតិយោបល់</h2><p class="community-username">កំពុងផ្ទុកមតិយោបល់…</p>';
+        const db = getClient();
+        if (!db) return panel.innerHTML = `${panel.innerHTML}${statusMarkup('មិនទាន់កំណត់ Supabase key ត្រឹមត្រូវ។', 'error')}`;
+        const { data: comments, error } = await db.from('article_comments')
+            .select('id,user_id,body,created_at')
+            .eq('article_key', String(articleKey))
+            .eq('is_hidden', false)
+            .order('created_at', { ascending: true })
+            .limit(100);
+        if (error) return panel.innerHTML = `<h2 class="community-section-title">មតិយោបល់</h2>${statusMarkup('ត្រូវដំណើរការ supabase/community.sql មុនបើក comments។', 'error')}`;
+        const userIds = [...new Set((comments || []).map(comment => comment.user_id))];
+        let profiles = [];
+        if (userIds.length) {
+            const { data } = await db.from('profiles').select('user_id,username,display_name,avatar_url,profile_background').in('user_id', userIds);
+            profiles = data || [];
+        }
+        const byId = new Map(profiles.map(profile => [profile.user_id, profile]));
+        const commentHtml = (comments || []).map(comment => {
+            const profile = byId.get(comment.user_id);
+            const date = new Intl.DateTimeFormat('km-KH', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(comment.created_at));
+            const canDelete = session?.user?.id === comment.user_id;
+            return `<article class="community-comment">${profileImage(profile)}<div class="community-comment-main"><div class="community-comment-meta"><button type="button" data-profile-id="${escape(comment.user_id)}">${escape(profile?.display_name || 'សមាជិក')}</button><span class="community-username">@${escape(profile?.username || '')}</span><time>${escape(date)}</time>${canDelete ? `<button class="community-button danger" type="button" data-delete-comment="${escape(comment.id)}">លុប</button>` : ''}</div><p class="community-comment-body">${escape(comment.body)}</p></div></article>`;
+        }).join('');
+        panel.innerHTML = `
+            <h2 class="community-section-title">មតិយោបល់ (${(comments || []).length})</h2>
+            <div class="community-list">${commentHtml || '<p class="community-username">មិនទាន់មានមតិយោបល់ទេ។</p>'}</div>
+            ${session ? `<form id="article-comment-form" class="community-comment-form"><textarea id="article-comment-text" maxlength="1500" required placeholder="សរសេរមតិរបស់អ្នក…"></textarea><button class="community-button" type="submit"><i class="fa-solid fa-paper-plane"></i> ផ្ញើ</button></form>` : '<button id="comment-sign-in" class="community-button secondary" type="button"><i class="fa-brands fa-google"></i> ចូល Google ដើម្បីបញ្ចេញមតិ</button>'}
+            <div id="article-comment-feedback"></div>
+        `;
+        bindProfileLinks(panel);
+        panel.querySelector('#comment-sign-in')?.addEventListener('click', renderSignedOut);
+        panel.querySelectorAll('[data-delete-comment]').forEach(button => button.addEventListener('click', () => deleteComment(button.dataset.deleteComment, articleKey)));
+        panel.querySelector('#article-comment-form')?.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const body = document.getElementById('article-comment-text').value.trim();
+            const { error: insertError } = await db.from('article_comments').insert({ article_key: String(articleKey), user_id: session.user.id, body });
+            if (insertError) {
+                const feedback = document.getElementById('article-comment-feedback');
+                if (feedback) feedback.innerHTML = statusMarkup(insertError.message, 'error');
+                return;
+            }
+            await openArticleComments(articleKey);
+        });
+    }
+
+    async function deleteComment(commentId, articleKey) {
+        const { error } = await getClient().from('article_comments').delete().eq('id', commentId).eq('user_id', session.user.id);
+        if (error) {
+            const feedback = document.getElementById('article-comment-feedback');
+            if (feedback) feedback.innerHTML = statusMarkup(error.message, 'error');
+            return;
+        }
+        await openArticleComments(articleKey);
+    }
+
+    function renderArticleComments(articleKey) {
+        openArticleComments(articleKey);
+    }
+
+    function renderAccountButton() {
+        const button = document.getElementById('community-account-button');
+        if (!button) return;
+        if (session && ownProfile) {
+            const avatar = safeImage(ownProfile.avatar_url);
+            button.innerHTML = `${avatar ? `<img src="${escape(avatar)}" alt="">` : '<i class="fa-regular fa-user"></i>'}<span class="community-account-label">${escape(ownProfile.display_name)}</span>`;
+        } else {
+            button.innerHTML = '<i class="fa-regular fa-user" aria-hidden="true"></i><span class="community-account-label">ចូលគណនី</span>';
+        }
+    }
+
+    function initializeCommunity() {
+        ensureModal();
+        ensureAccountButton();
+        const db = getClient();
+        if (!db) return;
+        db.auth.getSession().then(({ data }) => {
+            session = data.session;
+            if (session) fetchProfile(session.user.id).then(profile => { ownProfile = profile; renderAccountButton(); }).catch(() => renderAccountButton());
+            else renderAccountButton();
+        });
+        db.auth.onAuthStateChange((_event, newSession) => {
+            setTimeout(async () => {
+                session = newSession;
+                ownProfile = session ? await fetchProfile(session.user.id).catch(() => null) : null;
+                renderAccountButton();
+                const articleKey = document.getElementById('civ-detail-content')?.dataset.articleKey;
+                if (articleKey && document.getElementById('civ-detail-modal')?.classList.contains('flex')) renderArticleComments(articleKey);
+                if (modalBody?.querySelector('#community-profile-form') && session) await renderOwnProfile();
+            }, 0);
+        });
+    }
+
+    window.renderArticleComments = renderArticleComments;
+    window.openCommunityProfile = openProfile;
+    window.openCommunitySignIn = renderSignedOut;
+    document.addEventListener('DOMContentLoaded', initializeCommunity, { once: true });
+})();

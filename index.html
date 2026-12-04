@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="./admin-portal/config.js"></script>
+    <link rel="stylesheet" href="./community.css">
 
     <script>
         tailwind.config = {
@@ -2383,13 +2384,14 @@
                 const isSaved = userProgress.savedCivIds.includes(c.id);
                 const isAnswered = userProgress.answeredCivIds.includes(c.id);
                 const shortExcerpt = c.content.length > 95 ? c.content.slice(0, 95) + '...' : c.content;
+                const coverImage = safeImageURL(Array.isArray(c.images) && c.images.length ? c.images[0] : c.image);
 
                 return `
                     <article onclick="openCivDetailModal(${escapeHTML(JSON.stringify(String(c.id)))})"
                         class="xd-panel rounded-2xl sm:rounded-3xl overflow-hidden border border-white/10 hover:border-amber-400/50 transition-all duration-200 cursor-pointer group flex flex-col justify-between">
                         <div>
                             <div class="relative h-48 sm:h-52 w-full bg-slate-900 overflow-hidden">
-                                <img src="${escapeHTML(safeImageURL(c.image))}" alt="${escapeHTML(c.title)}"
+                                <img src="${escapeHTML(coverImage)}" alt="${escapeHTML(c.title)}"
                                     onerror="this.src='https://images.unsplash.com/photo-1600520611035-84157ad4084d?auto=format&fit=crop&w=1000&q=80'"
                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/35 to-transparent"></div>
@@ -2445,6 +2447,7 @@
             const modal = document.getElementById('civ-detail-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
         }
 
         function closeCivDetailModal() {
@@ -2452,6 +2455,9 @@
             const modal = document.getElementById('civ-detail-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            if (!document.getElementById('community-modal')?.classList.contains('is-open')) {
+                document.body.classList.remove('overflow-hidden');
+            }
         }
 
         function renderCivDetailModalContent() {
@@ -2462,25 +2468,32 @@
             const isLiked = userProgress.likedCivIds.includes(c.id);
             const isSaved = userProgress.savedCivIds.includes(c.id);
             const isAnswered = userProgress.answeredCivIds.includes(c.id);
+            const galleryImages = [...new Set([c.image, ...(Array.isArray(c.images) ? c.images : [])]
+                .map(safeImageURL)
+                .filter(Boolean))];
 
-            document.getElementById('civ-detail-content').innerHTML = `
-                <!-- Full Uncropped Image View -->
-                <div class="relative w-full bg-slate-950">
+            const detailContent = document.getElementById('civ-detail-content');
+            detailContent.dataset.articleKey = String(c.id);
+            detailContent.innerHTML = `
+                <div class="article-gallery-wrap relative">
                     <button type="button" onclick="closeCivDetailModal()" title="បិទផ្ទាំងនេះ"
-                        class="btn-xd btn-xd-danger absolute top-3 right-3 z-10 w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-lg">
+                        class="article-close btn-xd btn-xd-danger z-10 w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-lg">
                         <i class="fa-solid fa-xmark text-base"></i>
                     </button>
-                    <img src="${escapeHTML(safeImageURL(c.image))}" alt="${escapeHTML(c.title)}"
-                        onerror="this.src='https://images.unsplash.com/photo-1600520611035-84157ad4084d?auto=format&fit=crop&w=1000&q=80'"
-                        class="w-full max-h-[60vh] object-contain mx-auto bg-slate-950">
+                    <div class="article-gallery">
+                        ${galleryImages.map((image, index) => `
+                            <img src="${escapeHTML(image)}" alt="${escapeHTML(c.title)} - រូបភាព ${index + 1}"
+                                class="article-gallery-image" loading="lazy" onerror="this.style.display='none'">
+                        `).join('') || '<div class="article-gallery-empty">មិនទាន់មានរូបភាពទេ</div>'}
+                    </div>
                 </div>
 
-                <div class="p-4 sm:p-6 space-y-4">
+                <div class="article-body space-y-4">
                     <div>
                         <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-[11px] font-bold mb-2">
                             🏛️ មរតកអរិយធម៌ខ្មែរ
                         </span>
-                        <h3 class="text-lg sm:text-2xl font-extrabold text-white leading-snug">${escapeHTML(c.title)}</h3>
+                        <h1 class="font-extrabold">${escapeHTML(c.title)}</h1>
                     </div>
 
                     <!-- Action Buttons: Like, Save, Download -->
@@ -2505,8 +2518,8 @@
                     </div>
 
                     <!-- Full Complete Article Text -->
-                    <div class="bg-slate-900/50 rounded-2xl p-4 border border-white/5">
-                        <p class="text-slate-100 text-xs sm:text-sm leading-loose whitespace-pre-line">
+                    <div class="article-copy-box rounded-2xl p-4 border border-slate-200">
+                        <p class="article-copy">
                             ${escapeHTML(c.content)}
                         </p>
                     </div>
@@ -2532,8 +2545,10 @@
                             `).join('')}
                         </div>
                     </div>
+                    <section id="article-community" aria-label="មតិយោបល់"></section>
                 </div>
             `;
+            window.renderArticleComments?.(c.id);
         }
 
         function toggleLikeCiv(id) {
@@ -2994,7 +3009,7 @@
             if (!window.supabase || !config.url || !safeBrowserKey) return;
 
             try {
-                const client = window.supabase.createClient(config.url, key);
+                const client = window.NATO_SUPABASE_CLIENT || (window.NATO_SUPABASE_CLIENT = window.supabase.createClient(config.url, key));
                 const { data, error } = await client
                     .from('content_items')
                     .select('id,content_type,data')
@@ -3036,5 +3051,6 @@
             initializePublicApp();
         }
     </script>
+    <script src="./community.js"></script>
 </body>
 </html>

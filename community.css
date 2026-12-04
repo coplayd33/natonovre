@@ -1,0 +1,149 @@
+#community-account-button {
+    min-height: 38px;
+    border: 1px solid #dbe5f1;
+    background: #fff;
+    color: #1d3558;
+    border-radius: 10px;
+    padding: 7px 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font: 600 12px "Kantumruy Pro", sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+}
+#community-account-button img { width: 23px; height: 23px; border-radius: 50%; object-fit: cover; }
+.community-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: none;
+    overflow-y: auto;
+    padding: 20px;
+    background: rgba(15, 23, 42, .62);
+    align-items: flex-start;
+    justify-content: center;
+}
+.community-modal.is-open { display: flex; }
+.community-dialog {
+    width: min(680px, 100%);
+    margin: auto;
+    overflow: hidden;
+    border: 1px solid #e3eaf3;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 24px 70px rgba(15, 23, 42, .28);
+    color: #172033;
+    font-family: "Kantumruy Pro", sans-serif;
+}
+.community-dialog-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 20px; border-bottom:1px solid #e8edf4; }
+.community-dialog-header h2 { margin:0; color:#111827; font-size:19px; }
+.community-dialog-body { padding:20px; }
+.community-close { width:36px; height:36px; border:0; border-radius:9px; color:#344054; background:#f0f3f8; cursor:pointer; }
+.community-field { margin-bottom:13px; }
+.community-field label { display:block; margin:0 0 6px; color:#344054; font-size:13px; font-weight:700; }
+.community-field input, .community-field textarea, .community-field select {
+    width:100%; min-height:42px; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px;
+    background:#fff; color:#172033; font:14px "Kantumruy Pro", sans-serif;
+}
+.community-field textarea { min-height:84px; resize:vertical; }
+.community-field input:focus, .community-field textarea:focus, .community-field select:focus { outline:3px solid rgba(37,99,235,.16); border-color:#2563eb; }
+.community-button { min-height:40px; padding:9px 13px; border:0; border-radius:9px; background:#2458d8; color:#fff; font:700 13px "Kantumruy Pro", sans-serif; cursor:pointer; }
+.community-button.secondary { color:#1e3558; background:#edf2f8; }
+.community-button.danger { color:#a51d2d; background:#fff0f1; }
+.community-button:disabled { opacity:.55; cursor:not-allowed; }
+.community-row { display:flex; align-items:center; gap:10px; }
+.community-stack { display:grid; gap:12px; }
+.community-profile-banner { padding:22px; background:var(--profile-bg,#eaf2ff); border-bottom:1px solid #e3eaf3; }
+.community-avatar { width:74px; height:74px; flex:none; border-radius:50%; border:3px solid #fff; object-fit:cover; background:#dbeafe; }
+.community-avatar-placeholder { display:grid; place-items:center; color:#2458d8; font-size:26px; }
+.community-person-name { color:#101828; font-size:21px; font-weight:800; }
+.community-username { color:#526176; font-size:13px; }
+.community-bio { margin:14px 0 0; color:#334155; font-size:14px; line-height:1.75; overflow-wrap:anywhere; }
+.community-bg-blue { --profile-bg:#eaf2ff; }
+.community-bg-mint { --profile-bg:#e8f8f2; }
+.community-bg-violet { --profile-bg:#f0eefe; }
+.community-bg-rose { --profile-bg:#fff0f3; }
+.community-bg-amber { --profile-bg:#fff5df; }
+.community-bg-slate { --profile-bg:#edf1f5; }
+.community-section-title { margin:18px 0 10px; color:#172033; font-size:15px; font-weight:800; }
+.community-list { display:grid; gap:9px; }
+.community-list-item { display:flex; align-items:center; gap:10px; padding:10px; border:1px solid #e7edf5; border-radius:10px; background:#fff; }
+.community-list-item .community-avatar { width:38px; height:38px; border:0; }
+.community-list-item-main { flex:1; min-width:0; }
+.community-list-item button[data-profile-id] { padding:0; border:0; background:none; color:#1e3558; text-align:left; font:700 13px "Kantumruy Pro",sans-serif; cursor:pointer; }
+.community-status { margin-top:12px; padding:10px 12px; border-radius:9px; color:#1849a9; background:#eff6ff; font-size:13px; line-height:1.6; }
+.community-status.error { color:#a51d2d; background:#fff0f1; }
+.community-status.success { color:#087443; background:#ecfdf3; }
+#civ-detail-modal {
+    position:fixed;
+    inset:0;
+    z-index:60;
+    display:none;
+    overflow-y:auto;
+    padding:0;
+    align-items:stretch;
+    justify-content:stretch;
+    background:#f4f7fc;
+}
+#civ-detail-modal.flex { display:flex; }
+#civ-detail-content {
+    width:100%;
+    flex:0 0 100%;
+    max-width:none;
+    min-height:100vh;
+    max-height:none;
+    margin:0;
+    border:0;
+    border-radius:0;
+    overflow:visible;
+    background:#fff;
+    color:#172033;
+}
+#civ-detail-content .article-gallery {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));
+    gap:8px;
+    padding:8px;
+    background:#e9eef5;
+}
+.article-gallery-wrap { background:#e9eef5; }
+#civ-detail-modal .article-close { position:fixed; top:14px; right:14px; z-index:75; }
+.article-gallery-empty { display:grid; min-height:220px; place-items:center; color:#526176; font:600 14px "Kantumruy Pro",sans-serif; }
+.article-gallery-image {
+    display:block;
+    width:100%;
+    max-height:72vh;
+    aspect-ratio:16/10;
+    object-fit:contain;
+    background:#101827;
+    border-radius:10px;
+}
+#civ-detail-content .article-body {
+    width:min(940px,100%);
+    margin:0 auto;
+    padding:24px clamp(16px,4vw,36px) 48px;
+}
+#civ-detail-content .article-body > h1 { color:#111827; font-size:clamp(24px,4vw,34px); line-height:1.35; }
+#civ-detail-content .article-copy { color:#27364a; font-size:16px; line-height:2; white-space:pre-line; }
+#article-community { margin-top:28px; padding-top:20px; border-top:1px solid #e4e9f1; }
+#article-community .community-comment { display:flex; align-items:flex-start; gap:10px; padding:12px 0; border-bottom:1px solid #edf1f6; }
+#article-community .community-comment .community-avatar { width:38px; height:38px; border:0; }
+.community-comment-main { flex:1; min-width:0; }
+.community-comment-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.community-comment-meta time { color:#667085; font-size:11px; }
+.community-comment-body { margin:5px 0 0; color:#27364a; font-size:14px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
+.community-comment-form { display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:14px; }
+.community-comment-form textarea { min-height:44px; max-height:140px; resize:vertical; }
+@media (max-width:640px) {
+    #community-account-button { width:38px; min-width:38px; padding:6px; }
+    #community-account-button .community-account-label { display:none; }
+    .community-modal { padding:0; }
+    .community-dialog { min-height:100vh; border:0; border-radius:0; }
+    .community-dialog-body { padding:16px; }
+    #civ-detail-content .article-body { padding:18px 16px 40px; }
+    #civ-detail-content .article-copy { font-size:15px; line-height:1.9; }
+    .article-gallery-image { max-height:54vh; }
+    .community-comment-form { grid-template-columns:1fr; }
+}
