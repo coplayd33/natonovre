@@ -33,6 +33,11 @@
             ? `<img class="community-avatar ${sizeClass}" src="${escape(src)}" alt="${escape(profile?.display_name || 'Profile')}" loading="lazy">`
             : `<div class="community-avatar community-avatar-placeholder ${sizeClass}" aria-hidden="true"><i class="fa-solid fa-user"></i></div>`;
     };
+    const siteBrandMarkup = () => {
+        const branding = window.NATO_SITE_BRANDING || {};
+        const logo = safeImage(branding.siteLogo);
+        return `<div class="community-profile-brand"><div class="community-profile-brand-mark">${logo ? `<img src="${escape(logo)}" alt="">` : '<i class="fa-solid fa-bolt" aria-hidden="true"></i>'}</div><div class="community-profile-brand-copy"><span>សហគមន៍សិក្សា</span><strong>${escape(branding.siteName || 'Nato Novex')}</strong></div></div>`;
+    };
 
     function getClient() {
         if (client) return client;
@@ -278,6 +283,7 @@
             const bg = profileBackground(profile.profile_background);
             modalBody.innerHTML = `
                 <div class="community-profile-banner community-bg-${bg}">
+                    ${siteBrandMarkup()}
                     <div class="community-row">${profileImage(profile)}<div><div class="community-person-name">${escape(profile.display_name)}</div><div class="community-username">@${escape(profile.username)}</div></div></div>
                     <p class="community-bio">${escape(profile.bio || 'មិនទាន់មានព័ត៌មានណែនាំ។')}</p>
                 </div>
@@ -325,6 +331,7 @@
         modalBody.innerHTML = `
             <div class="community-profile-page">
                 <div class="community-profile-banner community-bg-${profileBackground(p.profile_background)}">
+                    ${siteBrandMarkup()}
                     <div class="community-profile-heading">
                         ${profileImage(p)}
                         <div class="community-profile-identity"><div class="community-person-name">${escape(p.display_name)}</div><div class="community-username">@${escape(p.username)}</div></div>

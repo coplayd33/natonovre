@@ -1290,12 +1290,21 @@
 
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-semibold text-slate-300 mb-1">ឡូហ្គោវេបសាយ</label>
-                            <div class="flex gap-2">
-                                <input type="text" id="set-site-logo" placeholder="URL រូបភាពឡូហ្គោ ឬបង្ហោះ..." class="input-xd flex-grow px-3 py-2 rounded-xl text-white text-xs">
-                                <label class="btn-xd btn-xd-cyan px-3.5 py-2 rounded-xl font-bold text-xs text-white flex items-center gap-1.5 cursor-pointer shrink-0">
-                                    <i class="fa-solid fa-upload"></i><span>បង្ហោះ</span>
-                                    <input type="file" accept="image/*" onchange="handleImageUpload(event, 'set-site-logo', 200)" class="hidden">
-                                </label>
+                            <div class="flex flex-col sm:flex-row items-start gap-3">
+                                <div class="site-logo-preview-frame w-16 h-16 shrink-0 rounded-xl bg-slate-950/70 border border-white/10 flex items-center justify-center overflow-hidden text-cyan-300">
+                                                    <img id="set-site-logo-preview" class="hidden w-full h-full object-contain p-1" alt="Preview ឡូហ្គោវេបសាយ">
+                                                    <i id="set-site-logo-placeholder" class="fa-solid fa-image text-xl" aria-hidden="true"></i>
+                                </div>
+                                <div class="flex-1 min-w-0 w-full space-y-2">
+                                    <div class="flex gap-2">
+                                        <input type="text" id="set-site-logo" oninput="handleSiteLogoURLInput(this)" placeholder="បិទភ្ជាប់ URL HTTPS ឬជ្រើសរើសរូបភាព..." class="input-xd flex-grow min-w-0 px-3 py-2 rounded-xl text-white text-xs">
+                                        <label class="btn-xd btn-xd-cyan px-3.5 py-2 rounded-xl font-bold text-xs text-white flex items-center gap-1.5 cursor-pointer shrink-0">
+                                            <i class="fa-solid fa-upload"></i><span>ជ្រើសរើស</span>
+                                            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" onchange="handleImageUpload(event, 'set-site-logo', 400)" class="hidden">
+                                        </label>
+                                    </div>
+                                    <p id="set-site-logo-status" class="text-[11px] text-slate-400">រូប preview នឹងបង្ហាញនៅទីនេះ។</p>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -3271,7 +3280,16 @@
         function populateAdminForms() {
             // Site Identity & Settings
             document.getElementById('set-site-name').value = settings.siteName;
-            document.getElementById('set-site-logo').value = settings.siteLogo || '';
+            const logoInput = document.getElementById('set-site-logo');
+            const logoValue = String(settings.siteLogo || '');
+            if (logoValue.startsWith('data:image/')) {
+                logoInput.value = '';
+                logoInput.dataset.imageData = logoValue;
+            } else {
+                logoInput.value = logoValue;
+                delete logoInput.dataset.imageData;
+            }
+            updateSiteLogoPreview(logoValue);
             document.getElementById('set-hard-cost').value = settings.hardUnlockCost;
             document.getElementById('set-hero-title').value = settings.heroTitle;
             document.getElementById('set-hero-desc').value = settings.heroDesc;
@@ -3300,7 +3318,7 @@
                 ...sharedSettings,
                 siteName: document.getElementById('set-site-name').value.trim(),
                 hardUnlockCost: Number(document.getElementById('set-hard-cost').value) || DEFAULT_SETTINGS.hardUnlockCost,
-                siteLogo: document.getElementById('set-site-logo').value.trim(),
+                siteLogo: document.getElementById('set-site-logo').dataset.imageData || document.getElementById('set-site-logo').value.trim(),
                 heroTitle: document.getElementById('set-hero-title').value.trim(),
                 heroDesc: document.getElementById('set-hero-desc').value.trim(),
                 benefitsList: document.getElementById('set-benefits-text').value.split(/\r?\n/).map((value) => value.trim()).filter(Boolean),
@@ -3321,14 +3339,40 @@
                 }, { onConflict: 'key' });
                 if (error) throw error;
             } catch (error) {
-                showToast(`រក្សាទុក Branding មិនបានសម្រេច៖ ${error.message}`, 'error');
+                const detail = error.message || 'កំហុសមិនស្គាល់';
+                const setupHint = /site_settings|bucket|schema cache/i.test(detail)
+                    ? ' សូម run supabase/schema.sql និង supabase/storage_setup.sql ក្នុង Supabase SQL Editor។'
+                    : '';
+                showToast(`រក្សាទុក Branding មិនបានសម្រេច៖ ${detail}.${setupHint}`, 'error');
                 return;
             }
             settings = nextSettings;
             saveSettingsToStorage();
             applySiteBranding();
+            const logoInput = document.getElementById('set-site-logo');
+            logoInput.value = nextSettings.siteLogo || '';
+            delete logoInput.dataset.imageData;
             populateAdminForms();
+            updateSiteLogoPreview(nextSettings.siteLogo, 'បានរក្សាទុក logo លើវេបសាយរួចហើយ។');
             showToast('បានរក្សាទុក Branding ទៅវេបសាយរួចហើយ។', 'success');
+        }
+
+        function updateSiteLogoPreview(value, statusText) {
+            const preview = document.getElementById('set-site-logo-preview');
+            const placeholder = document.getElementById('set-site-logo-placeholder');
+            const status = document.getElementById('set-site-logo-status');
+            if (!preview || !placeholder || !status) return;
+            const imageUrl = safeImageURL(value);
+            preview.hidden = !imageUrl;
+            preview.classList.toggle('hidden', !imageUrl);
+            placeholder.classList.toggle('hidden', !!imageUrl);
+            if (imageUrl) preview.src = imageUrl;
+            status.textContent = statusText || (imageUrl ? 'Preview logo រួចរាល់។ ចុចរក្សាទុកដើម្បីបង្ហាញលើវេបសាយ។' : 'រូប preview នឹងបង្ហាញនៅទីនេះ។');
+        }
+
+        function handleSiteLogoURLInput(input) {
+            delete input.dataset.imageData;
+            updateSiteLogoPreview(input.value);
         }
 
         function handleImageUpload(event, targetId, maxDimension) {
@@ -3346,9 +3390,17 @@
                 canvas.width = Math.max(1, Math.round(image.width * scale));
                 canvas.height = Math.max(1, Math.round(image.height * scale));
                 canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-                document.getElementById(targetId).value = canvas.toDataURL('image/jpeg', 0.88);
+                const imageData = canvas.toDataURL('image/jpeg', 0.88);
+                const target = document.getElementById(targetId);
+                if (targetId === 'set-site-logo') {
+                    target.value = '';
+                    target.dataset.imageData = imageData;
+                    updateSiteLogoPreview(imageData, `បានជ្រើសរើស ${file.name}។ ចុចរក្សាទុកដើម្បីបង្ហោះ។`);
+                } else {
+                    target.value = imageData;
+                }
                 URL.revokeObjectURL(objectUrl);
-                showToast('រូបភាពរួចរាល់។ ចុចរក្សាទុកដើម្បីប្រើក្នុង browser នេះ។', 'success');
+                showToast('រូបភាពរួចរាល់។ ចុចរក្សាទុកដើម្បីបង្ហោះទៅវេបសាយ។', 'success');
             };
             image.onerror = () => {
                 URL.revokeObjectURL(objectUrl);
@@ -3462,6 +3514,7 @@
             document.getElementById('footer-email-display').textContent = settings.creatorEmail || DEFAULT_SETTINGS.creatorEmail;
 
             const logoUrl = safeImageURL(settings.siteLogo);
+            window.NATO_SITE_BRANDING = { siteName, siteLogo: logoUrl };
             ['header-logo-inner', 'footer-logo-inner'].forEach((id) => {
                 const container = document.getElementById(id);
                 const fallback = container.querySelector('svg');
