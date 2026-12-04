@@ -459,6 +459,11 @@
         const username = document.getElementById('profile-username').value.trim();
         const avatarFile = document.getElementById('profile-avatar-file').files?.[0];
         let avatarUrl = document.getElementById('profile-avatar').value.trim();
+        const displayName = document.getElementById('profile-name').value.trim();
+        if (!displayName) return setFeedback('សូមបញ្ចូលឈ្មោះបង្ហាញ។', 'error');
+        if (!avatarFile && !safeImage(avatarUrl) && profileNeedsOnboarding(ownProfile)) {
+            return setFeedback('សូមដាក់រូប Profile មុនចូលប្រើសហគមន៍។', 'error');
+        }
         if (avatarFile && (!avatarTypes.has(avatarFile.type) || avatarFile.size > maxAvatarSize)) {
             return setFeedback('សូមជ្រើសរើសរូបដែលគាំទ្រ និងមានទំហំមិនលើស 5 MB។', 'error');
         }
@@ -878,7 +883,7 @@
             const canDelete = session?.user?.id === comment.user_id;
             const counts = reactionMap.get(comment.id) || new Map();
             const reactionButtons = [...counts].map(([emoji, count]) => `<button type="button" class="community-comment-action" data-react-comment="${escape(comment.id)}" data-react-emoji="${escape(emoji)}">${escape(emoji)} ${count}</button>`).join('');
-            return `<article class="community-comment ${comment.parent_id ? 'is-reply' : ''}">${profileImage(profile)}<div class="community-comment-main"><div class="community-comment-meta"><button type="button" data-profile-id="${escape(comment.user_id)}">${escape(profile?.display_name || 'សមាជិក')}</button><span class="community-username">@${escape(profile?.username || '')}</span><time>${escape(date)}</time>${canDelete ? `<button type="button" class="community-comment-action" data-delete-comment="${escape(comment.id)}">លុប</button>` : ''}</div><p class="community-comment-body">${escape(comment.body)}</p>${comment.image_url ? `<img class="community-comment-image" src="${escape(comment.image_url)}" alt="រូបភ្ជាប់មតិ" loading="lazy">` : ''}<div class="community-comment-actions">${session ? `<button type="button" class="community-comment-action" data-reply-comment="${escape(comment.id)}" data-reply-name="${escape(profile?.display_name || 'សមាជិក')}"><i class="fa-solid fa-reply"></i> ឆ្លើយតប</button><button type="button" class="community-comment-action" data-open-reactions="${escape(comment.id)}">😀 ប្រតិកម្ម</button>` : ''}${reactionButtons}</div></div></article>`;
+            return `<article class="community-comment ${comment.parent_id ? 'is-reply' : ''}">${profileImage(profile)}<div class="community-comment-main"><div class="community-comment-meta"><button type="button" data-profile-id="${escape(comment.user_id)}">${escape(profile?.display_name || 'សមាជិក')}</button><time>${escape(date)}</time>${canDelete ? `<button type="button" class="community-comment-action" data-delete-comment="${escape(comment.id)}">លុប</button>` : ''}</div><p class="community-comment-body">${escape(comment.body)}</p>${comment.image_url ? `<img class="community-comment-image" src="${escape(comment.image_url)}" alt="រូបភ្ជាប់មតិ" loading="lazy">` : ''}<div class="community-comment-actions">${session ? `<button type="button" class="community-comment-action" data-reply-comment="${escape(comment.id)}" data-reply-name="${escape(profile?.display_name || 'សមាជិក')}"><i class="fa-solid fa-reply"></i> ឆ្លើយតប</button><button type="button" class="community-comment-action" data-open-reactions="${escape(comment.id)}">😀 ប្រតិកម្ម</button>` : ''}${reactionButtons}</div></div></article>`;
         };
         const roots = rows.filter(comment => !comment.parent_id);
         const commentHtml = roots.map(root => renderComment(root) + rows.filter(comment => comment.parent_id === root.id).map(renderComment).join('')).join('') || '<p class="community-username">មិនទាន់មានមតិយោបល់ទេ។</p>';
