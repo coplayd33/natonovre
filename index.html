@@ -1852,7 +1852,7 @@
 
         const DEFAULT_SETTINGS = {
             siteName: 'Nato Novex',
-            siteLogo: '',
+            siteLogo: './images/ឡូហ្គោ PLALR ជាមួយពពុះជជែក.png',
             hardUnlockCost: 3,
             heroTitle: 'វេទិកាសំណួរ-ចម្លើយឆ្លាតវៃ លំហាត់គណិតវិទ្យា និងអរិយធម៌ខ្មែរ',
             heroDesc: 'ចូលរួមសាកល្បងចំណេះដឹងទូទៅ ដោះស្រាយលំហាត់គណិតវិទ្យា បង្កើនភាពវៃឆ្លាតតាមរយៈការឆ្លើយសំណួរ Bongo សន្សំផ្កាយដើម្បីដោះសោសំណួរកម្រិតពិបាកខ្លាំង និងស្វែងយល់ពីអរិយធម៌ដ៏រុងរឿងរបស់ខ្មែរ។',
@@ -3281,7 +3281,7 @@
             // Site Identity & Settings
             document.getElementById('set-site-name').value = settings.siteName;
             const logoInput = document.getElementById('set-site-logo');
-            const logoValue = String(settings.siteLogo || '');
+            const logoValue = String(settings.siteLogo || DEFAULT_SETTINGS.siteLogo);
             if (logoValue.startsWith('data:image/')) {
                 logoInput.value = '';
                 logoInput.dataset.imageData = logoValue;
@@ -3490,6 +3490,14 @@
 
         function safeImageURL(value) {
             const url = String(value || '').trim();
+            if (url.startsWith('./images/') && !url.includes('..')) {
+                try {
+                    const parsed = new URL(url, location.href);
+                    return ['https:', 'http:', 'file:'].includes(parsed.protocol) ? parsed.href : '';
+                } catch (error) {
+                    return '';
+                }
+            }
             if (/^data:image\/(?:png|jpeg|gif|webp);base64,[a-z0-9+/]+=*$/i.test(url)) return url;
             try {
                 const parsed = new URL(url, location.href);
@@ -3513,7 +3521,7 @@
             document.getElementById('footer-about-desc').textContent = heroDesc;
             document.getElementById('footer-email-display').textContent = settings.creatorEmail || DEFAULT_SETTINGS.creatorEmail;
 
-            const logoUrl = safeImageURL(settings.siteLogo);
+            const logoUrl = safeImageURL(settings.siteLogo) || safeImageURL(DEFAULT_SETTINGS.siteLogo);
             window.NATO_SITE_BRANDING = { siteName, siteLogo: logoUrl };
             ['header-logo-inner', 'footer-logo-inner'].forEach((id) => {
                 const container = document.getElementById(id);
