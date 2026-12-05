@@ -897,7 +897,7 @@
                     <button id="tab-btn-questions" onclick="switchAdminTab('questions')"
                         class="btn-xd btn-xd-primary py-2.5 px-2.5 rounded-xl font-bold text-xs text-white flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-list-check"></i>
-                        <span>សំណួរ​ទូទៅ/ពិបាក</span>
+                        <span>សំណួរទូទៅ/ពិបាក</span>
                     </button>
                     <button id="tab-btn-math" onclick="switchAdminTab('math')"
                         class="btn-xd btn-xd-dark py-2.5 px-2.5 rounded-xl font-bold text-xs text-cyan-300 flex items-center justify-center gap-1.5">
@@ -1223,9 +1223,9 @@
 
                         <!-- Embedded Quiz Question for Readers -->
                         <div class="bg-slate-900/75 p-4 rounded-xl border border-amber-500/25 space-y-3">
-                            <h4 class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                            <h4 class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
                                 <i class="fa-solid fa-star"></i>
-                                <span>សំណួរវាស់ស្ទង់ការអាន (ឆ្លើយត្រូវទទួលបាន +1 ផ្កាយ ⭐)</span>
+                                <span>សំណួរវាស់ស្ទង់ការអាន (អ្នកអានឆ្លើយត្រូវទទួលបាន +1 ផ្កាយ ⭐)</span>
                             </h4>
 
                             <input type="text" id="civ-q-text" required placeholder="សំណួរទាក់ទងនឹងអត្ថបទខាងលើ..."
@@ -1736,7 +1736,7 @@
                 id: 'q_hard_1',
                 difficulty: 'hard',
                 question: '🔥 [កម្រិតពិបាក] តើសិលាចារឹក K.127 នៅសំបូរព្រៃគុក មានកត់ត្រាអំពីលេខសូន្យ (0) ដំបូងគេបង្អស់នៅលើពិភពលោកក្នុងឆ្នាំគ្រិស្តសករាជណា?',
-                options: ['គ.ស. 686', 'គ.ស. 802', 'គ.ស. 1181', 'គ.ស. 550'],
+                options: ['គ.ស. ៦៨៣', 'គ.ស. ៨០២', 'គ.ស. ១១៨១', 'គ.ស. ៥៥០'],
                 correctIndex: 0
             },
             {
@@ -1912,7 +1912,7 @@
                 mathExercises = sm ? JSON.parse(sm) : [...DEFAULT_MATH_EXERCISES];
 
                 const sc = localStorage.getItem(STORAGE_KEYS.CIVILIZATION);
-                civilizations = sc ? JSON.parse(sc) : (typeof DEFAULT_CIVILATION !== 'undefined' ? [...DEFAULT_CIVILATION] : []);
+                civilizations = sc ? JSON.parse(sc) : (typeof DEFAULT_CIVILIZATION !== 'undefined' ? [...DEFAULT_CIVILIZATION] : []);
 
                 const ss = localStorage.getItem(STORAGE_KEYS.SETTINGS);
                 settings = ss ? { ...DEFAULT_SETTINGS, ...JSON.parse(ss) } : { ...DEFAULT_SETTINGS };
@@ -1942,7 +1942,7 @@
             } catch (e) {
                 questions = [...DEFAULT_QUESTIONS];
                 mathExercises = [...DEFAULT_MATH_EXERCISES];
-                civilizations = typeof DEFAULT_CIVILIZATION !== 'undefined' ? [...DEFAULT_CIVILATION] : [];
+                civilizations = typeof DEFAULT_CIVILIZATION !== 'undefined' ? [...DEFAULT_CIVILIZATION] : [];
                 settings = { ...DEFAULT_SETTINGS };
                 telegramConfig = { ...DEFAULT_TELEGRAM };
             }
@@ -2058,8 +2058,9 @@
                 userProgress.stars -= cost;
                 userProgress.hardUnlocked = true;
                 saveUserProgress();
+
                 playVictorySound();
-                showToast(`�🎉 អបអរសាទរ! អ្នកបានប្រើ ${cost} ⭐ ដើម្បីដោះសោ "សំណួរពិបាកខ្លាំង" ជោគជ័យ!`, 'success');
+                showToast(`🎉 អបអរសាទរ! អ្នកបានប្រើ ${cost} ⭐ ដើម្បីដោះសោ "សំណួរពិបាកខ្លាំង" ជោគជ័យ!`, 'success');
                 setQuizMode('hard');
             } else {
                 playWrongSound();
@@ -2296,7 +2297,7 @@
                             <span class="text-xs sm:text-sm font-bold text-slate-200">${escapeHTML(m.topic)}</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            ${isSolvedPreviously ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">✅ បានទទួលផ្កាយរួចហើយ (+1 ⭐)</span>' : '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">+1 ⭐</span>'}
+                            ${isSolvedPreviously ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">✅ បានទទួលផ្កាយ</span>' : '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">+1 ⭐</span>'}
                         </div>
                     </div>
 
@@ -2453,7 +2454,7 @@
                                     <span class="px-2.5 py-0.5 rounded-full bg-amber-500/90 text-white text-[10px] font-bold shadow">
                                         🏛️ អរិយធម៌ខ្មែរ
                                     </span>
-                                    ${isAnswered ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/90 text-white text-[10px] font-bold shadow">✅ បានទទួលផ្កាយ</span>' : '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">+1 ⭐</span>'}
+                                    ${isAnswered ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/90 text-white text-[10px] font-bold shadow">✅ បានទទួលផ្កាយ</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-950/75 text-amber-300 text-[10px] font-bold border border-amber-400/30">+1 ⭐</span>'}
                                 </div>
 
                                 <div class="absolute bottom-3 left-3.5 right-3.5">
@@ -2549,7 +2550,7 @@
                         <h1 class="font-extrabold">${escapeHTML(c.title)}</h1>
                         <button id="civ-author-profile" type="button" class="article-author-profile mt-2 hidden" data-author-id="${escapeHTML(c.createdBy || '')}">
                             <span class="article-author-avatar">A</span>
-                            <span><small>អ្នកផុសអត្ថបទ</small><strong>គណនី Admin ធ្វើការផ្ទៀងផ្ទាត់</strong></span>
+                            <span><small>អ្នកផុសអត្ថបទ</small><strong>កំពុងផ្ទុក...</strong></span>
                         </button>
                     </div>
 
@@ -2602,6 +2603,10 @@
                             `).join('')}
                         </div>
                     </div>
+                    <button id="open-article-comments" type="button" class="article-comments-trigger">
+                        <i class="fa-regular fa-comment-dots" aria-hidden="true"></i>
+                        <span>មតិយោបល់</span>
+                    </button>
                 </div>
             `;
             detailContent.querySelector('#open-article-comments')?.addEventListener('click', () => {
@@ -2800,7 +2805,7 @@
             const client = getPublicSupabaseClient();
             if (!client) return;
             try {
-                const { data, error } = await client.from('content_items').select('*').order('created_at', { ascending: true }).limit(1000);
+                const { data, error } = await client.from('content_items').select('id,content_type,data,created_by').order('created_at', { ascending: true }).limit(1000);
                 if (error) throw error;
                 const rows = data || [];
                 adminContentRows = new Map();
@@ -2809,6 +2814,7 @@
                     const idPrefix = { quiz: 'q', math: 'math', civilization: 'civ' }[row.content_type] || row.content_type;
                     const id = item.id ?? `${idPrefix}_${row.id}`;
                     item.id = id;
+                    item.createdBy = row.created_by || item.createdBy || null;
                     adminContentRows.set(`${row.content_type}:${String(id)}`, row);
                 });
                 questions = mergeApprovedItems(questions, rows.filter((row) => row.content_type === 'quiz'), (row) => `q_${row.id}`);
@@ -2818,7 +2824,7 @@
                 renderAdminMathList();
                 renderAdminCivList();
             } catch (error) {
-                console.warn('Could not load approved Supabase content; keeping local content.', error.message);
+                console.warn('Could not load shared site content; keeping local content.', error.message);
             }
         }
 
@@ -3364,7 +3370,6 @@
                     value: nextSettings,
                     updated_by: adminUser.id
                 }, { onConflict: 'key' });
-
                 if (error) throw error;
             } catch (error) {
                 const detail = error.message || 'កំហុសមិនស្គាល់';
@@ -3596,7 +3601,7 @@
             try {
                 const { data, error } = await client
                     .from('content_items')
-                    .select('id,content_type,data')
+                    .select('id,content_type,data,created_by')
                     .eq('approved', true)
                     .order('created_at', { ascending: true })
                     .limit(500);
