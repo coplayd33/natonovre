@@ -362,12 +362,7 @@
                         </section>
                         <div id="community-social-lists"></div>
                         <section class="community-profile-section">
-                            <div class="community-section-heading"><h3>គ្រុបរបស់ខ្ញុំ</h3><div class="community-section-actions"><button id="refresh-groups" class="community-icon-button" type="button" title="ផ្ទុកឡើងវិញ"><i class="fa-solid fa-rotate"></i></button><button id="toggle-create-group" class="community-button community-button-compact" type="button"><i class="fa-solid fa-plus"></i> បង្កើតគ្រុប</button></div></div>
-                            <form id="community-create-group-form" class="community-create-group-form community-hidden">
-                                <div class="community-field"><label for="community-group-name">ឈ្មោះគ្រុប</label><input id="community-group-name" maxlength="60" minlength="2" required placeholder="ឧ. មិត្តរៀនគណិតវិទ្យា"></div>
-                                <div class="community-field"><label for="community-group-description">ការពិពណ៌នា <span>(មិនចាំបាច់)</span></label><textarea id="community-group-description" maxlength="240" placeholder="គ្រុបនេះសម្រាប់..."></textarea></div>
-                                <div class="community-create-group-actions"><button id="cancel-create-group" class="community-button secondary" type="button">បោះបង់</button><button class="community-button" type="submit"><i class="fa-solid fa-plus"></i> បង្កើតគ្រុប</button></div>
-                            </form>
+                            <div class="community-section-heading"><h3>គ្រុបរបស់ខ្ញុំ</h3><div class="community-section-actions"><button id="refresh-groups" class="community-icon-button" type="button" title="ផ្ទុកឡើងវិញ"><i class="fa-solid fa-rotate"></i></button></div></div>
                             <div id="community-groups" class="community-list"></div>
                         </section>
                         <section id="community-group-detail" class="community-group-detail community-hidden"></section>
@@ -425,9 +420,6 @@
         });
         document.getElementById('refresh-notifications').addEventListener('click', loadNotifications);
         document.getElementById('refresh-groups').addEventListener('click', loadGroups);
-        document.getElementById('community-create-group-form').addEventListener('submit', createGroup);
-        document.getElementById('toggle-create-group').addEventListener('click', toggleGroupForm);
-        document.getElementById('cancel-create-group').addEventListener('click', closeGroupForm);
         document.getElementById('community-logout').addEventListener('click', async () => { await getClient().auth.signOut(); closeModal(); });
         activeSocialTab = 'profile';
         updateSocialTabUI();
