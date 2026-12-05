@@ -429,3 +429,10 @@ set is_verified = true
 from auth.users u
 where p.user_id = u.id
   and lower(u.email) = 'swen93562@gmail.com';
+
+alter table public.profiles
+    add column if not exists is_verified boolean not null default false;
+
+alter table public.article_comments
+    add column if not exists parent_id uuid references public.article_comments(id) on delete cascade,
+    add column if not exists image_url text;
