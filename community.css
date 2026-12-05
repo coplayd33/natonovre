@@ -228,8 +228,9 @@
     .community-bottom-nav { width:100%; }
     .community-dialog-body { padding:16px; }
     .profile-settings-panel { width:100%; }
-    #civ-detail-content .article-body { padding:18px 16px 40px; }
+    #civ-detail-content .article-body { padding:0 16px; }
     #civ-detail-content .article-copy { font-size:15px; line-height:1.9; }
+    #civ-detail-content .article-body h1 { font-size:22px; }
     .article-gallery-image { max-height:54vh; }
     .comments-drawer { align-items:flex-end; }
     .comments-drawer-panel { width:100%; height:min(78vh,720px); height:min(78dvh,720px); border-radius:16px 16px 0 0; box-shadow:0 -16px 48px rgba(15,23,42,.22); animation:comments-sheet-in .2s ease-out; }
@@ -260,3 +261,12 @@
 .article-gallery-image { width:100%; height:min(78vh,820px); max-height:none; border-radius:0; object-fit:contain; cursor:zoom-in; }
 .article-gallery-empty { width:100vw; min-height:min(78vh,820px); }
 .article-image-lightbox img { width:100vw; height:100vh; max-width:none; object-fit:contain; }
+#civ-detail-content { color:#172033; background:#fff !important; }
+#civ-detail-content .article-body,
+#civ-detail-content .article-copy-box,
+#civ-detail-content .article-copy { height:auto !important; max-height:none !important; overflow:visible !important; }
+#civ-detail-content .article-body { width:min(1040px,100%) !important; max-width:none; margin:0 auto; background:#fff; color:#172033; overflow:visible; }
+#civ-detail-content .article-body h1 { color:#101828 !important; }
+#civ-detail-content .article-copy-box { background:#fff !important; border-color:#dfe7f0 !important; box-shadow:0 8px 24px rgba(30,53,88,.08); }
+#civ-detail-content .article-copy { color:#27364a !important; font-size:17px !important; line-height:2 !important; white-space:pre-wrap; }
+#civ-detail-content .article-body button { box-shadow:none; }
