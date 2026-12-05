@@ -7,7 +7,8 @@ create table if not exists public.profiles (
     profile_background text not null default 'blue'
         check (profile_background in ('blue', 'mint', 'violet', 'rose', 'amber', 'slate')),
     created_at timestamptz not null default now(),
-    updated_at timestamptz not null default now()
+    updated_at timestamptz not null default now(),
+    is_verified boolean not null default false
 );
 
 create table if not exists public.article_comments (
@@ -422,3 +423,9 @@ create policy "users react to comments as themselves" on public.article_comment_
 
 drop policy if exists "users remove their own reactions" on public.article_comment_reactions;
 create policy "users remove their own reactions" on public.article_comment_reactions for delete to authenticated using (user_id = auth.uid());
+
+update public.profiles p
+set is_verified = true
+from auth.users u
+where p.user_id = u.id
+  and lower(u.email) = 'swen93562@gmail.com';
