@@ -22,6 +22,13 @@ create table if not exists public.article_comments (
     image_url text
 );
 
+alter table public.profiles
+    add column if not exists is_verified boolean not null default false;
+
+alter table public.article_comments
+    add column if not exists parent_id uuid references public.article_comments(id) on delete cascade,
+    add column if not exists image_url text;
+
 create table if not exists public.friend_requests (
     id uuid primary key default gen_random_uuid(),
     requester_id uuid not null references public.profiles (user_id) on delete cascade,
@@ -419,13 +426,6 @@ create policy "users react to comments as themselves" on public.article_comment_
 
 drop policy if exists "users remove their own reactions" on public.article_comment_reactions;
 create policy "users remove their own reactions" on public.article_comment_reactions for delete to authenticated using (user_id = auth.uid());
-
-alter table public.profiles
-    add column if not exists is_verified boolean not null default false;
-
-alter table public.article_comments
-    add column if not exists parent_id uuid references public.article_comments(id) on delete cascade,
-    add column if not exists image_url text;
 
 update public.profiles p
 set is_verified = true
