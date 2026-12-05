@@ -698,7 +698,7 @@
                     <i class="fa-solid fa-trophy text-3xl text-white"></i>
                 </div>
                 <h2 class="text-xl sm:text-2xl font-extrabold text-white mb-1.5">អបអរសាទរ! អ្នកបានបញ្ចប់ការឆ្លើយសំណួរ</h2>
-                <p class="text-slate-400 text-xs sm:text-sm mb-6">អ្នកទទួលបានផ្កាយបន្ថែមសម្រាប់ដោះសោសំណួរកម្រិតពិបាកខ្លាំង!</p>
+                <p class="text-slate-400 text-xs sm:text-sm mb-6">អ្នកទទួលបានផ្កាយបន្ថែមសម្រាប់ដោះសោសំណួរពិបាកខ្លាំង!</p>
 
                 <div class="grid grid-cols-3 gap-2.5 sm:gap-4 max-w-md mx-auto mb-6">
                     <div class="bg-slate-900/80 border border-white/10 rounded-xl p-3">
@@ -1225,7 +1225,7 @@
                         <div class="bg-slate-900/75 p-4 rounded-xl border border-amber-500/25 space-y-3">
                             <h4 class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
                                 <i class="fa-solid fa-star"></i>
-                                <span>សំណួរវាស់ស្ទង់ការអាន (អ្នកអានឆ្លើយត្រូវទទួលបាន +1 ផ្កាយ ⭐)</span>
+                                <span>សំណួរវាស់ស្ទង់ការអាន (ឆ្លើយត្រូវទទួលបាន +1 ផ្កាយ ⭐)</span>
                             </h4>
 
                             <input type="text" id="civ-q-text" required placeholder="សំណួរទាក់ទងនឹងអត្ថបទខាងលើ..."
@@ -1619,7 +1619,7 @@
             if (secretTapCount >= 5) {
                 secretTapCount = 0;
                 requestAdminAccess();
-            } else if
+            } else if (secretTapCount === 1) {
                 switchView('home');
             }
         }
@@ -1736,7 +1736,7 @@
                 id: 'q_hard_1',
                 difficulty: 'hard',
                 question: '🔥 [កម្រិតពិបាក] តើសិលាចារឹក K.127 នៅសំបូរព្រៃគុក មានកត់ត្រាអំពីលេខសូន្យ (0) ដំបូងគេបង្អស់នៅលើពិភពលោកក្នុងឆ្នាំគ្រិស្តសករាជណា?',
-                options: ['គ.ស. 686', 'គ.ស. 802', 'គ.ស. 1181', 'គ.ស. 550'],
+                options: ['គ.ស. ៦៨៣', 'គ.ស. ៨០២', 'គ.ស. ១១៨១', 'គ.ស. ៥៥០'],
                 correctIndex: 0
             },
             {
@@ -1774,7 +1774,7 @@
                 grade: 'ថ្នាក់ទី ៩',
                 topic: 'សមីការដឺក្រេទី ២ មានមួយអញ្ញាត',
                 problem: 'ដោះស្រាយសមីការ៖ x² - 7x + 12 = 0 (រកឫស x ទាំងពីរ)',
-                options: ['x = 1 និង x = 6', 'x = -3 និង x = -4', 'x = 3 និង x = 4', 'x = 1 និង x = 12'],
+                options: ['x = 2 និង x = 6', 'x = -3 និង x = -4', 'x = 3 និង x = 4', 'x = 1 និង x = 12'],
                 correctIndex: 2,
                 hint: 'ប្រើរូបមន្ត Δ = b² - 4ac ឬបំបែកជាផលគុណកត្តា (x - 3)(x - 4) = 0',
                 solution: 'ជំហានទី ១៖ គណនា Δ = (-7)² - 4(1)(12) = 49 - 48 = 1 > 0\nជំហានទី ២៖ √Δ = √1 = 1\nជំហានទី ៣៖ x₁ = (7 - 1) / 2 = 3\nជំហានទី ៤៖ x₂ = (7 + 1) / 2 = 4\nដូចនេះ សមីការមានឫស x = 3 និង x = 4'
@@ -2059,7 +2059,10 @@
                 userProgress.hardUnlocked = true;
                 saveUserProgress();
 
-               
+
+
+
+
                 playVictorySound();
                 showToast(`🎉 អបអរសាទរ! អ្នកបានប្រើ ${cost} ⭐ ដើម្បីដោះសោ "សំណួរពិបាកខ្លាំង" ជោគជ័យ!`, 'success');
                 setQuizMode('hard');
@@ -2161,7 +2164,7 @@
                     const starReward = currentQuizMode === 'hard' ? 2 : 1;
                     userProgress.stars += starReward;
                     saveUserProgress();
-                    fTitle.textContent = `ត្រឹមត្រូវ! អ្នកទទួលបាន +${starReward} ⭐`;;
+                    fTitle.textContent = `ត្រឹមត្រូវ! អ្នកទទួលបាន +${starReward} ⭐`;
                 } else {
                     fTitle.textContent = 'ត្រឹមត្រូវ! (សំណួរនេះបានទទួលផ្កាយរួចហើយ)';
                 }
@@ -2258,7 +2261,6 @@
             const m = filtered[currentMathIdx];
             const totalInGrade = filtered.length;
             const letters = ['A', 'B', 'C', 'D'];
-
             const isSolvedPreviously = (userProgress.solvedMathIds || []).includes(m.id);
             const chosenIdx = answeredMathSession[m.id];
             const hasAnsweredNow = chosenIdx !== undefined;
@@ -2298,7 +2300,7 @@
                             <span class="text-xs sm:text-sm font-bold text-slate-200">${escapeHTML(m.topic)}</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            ${isSolvedPreviously ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">✅ បានទទួលផ្កាយ</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-950/75 text-amber-300 text-[10px] font-bold border border-amber-400/30">+1 ⭐</span>'}
+                            ${isSolvedPreviously ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">✅ បានទទួលផ្កាយ</span>' : '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">+1 ⭐</span>'}
                         </div>
                     </div>
 
@@ -2538,7 +2540,7 @@
                     <div class="article-gallery">
                         ${galleryImages.map((image, index) => `
                             <img src="${escapeHTML(image)}" alt="${escapeHTML(c.title)} - រូបភាព ${index + 1}"
-                                class="article-gallery-image" data-lightbox-index="${index}" loading="lazy" onerror="this.style.display='none'">
+                                class="article-gallery-image" loading="lazy" onerror="this.style.display='none'">
                         `).join('') || '<div class="article-gallery-empty">មិនទាន់មានរូបភាពទេ</div>'}
                     </div>
                 </div>
@@ -2613,51 +2615,17 @@
             const authorButton = detailContent.querySelector('#civ-author-profile');
             if (c.createdBy && authorButton) {
                 authorButton.classList.remove('hidden');
-                getPublicSupabaseClient()?.from('profiles').select('display_name,username,avatar_url,is_verified').eq('user_id', c.createdBy).maybeSingle()
+                getPublicSupabaseClient()?.from('profiles').select('display_name,username,avatar_url').eq('user_id', c.createdBy).maybeSingle()
                     .then(({ data: author }) => {
                         if (!author) return;
                         const avatar = author.avatar_url && /^https?:\/\//.test(author.avatar_url)
                             ? `<img src="${escapeHTML(author.avatar_url)}" alt="">`
                             : 'A';
                         authorButton.querySelector('.article-author-avatar').innerHTML = avatar;
-                        authorButton.querySelector('strong').innerHTML = `${escapeHTML(author.display_name)}${author.is_verified ? '<span class="community-verified-mark" title="គណនីផ្ទៀងផ្ទាត់">✓</span>' : ''} <span class="text-[10px] text-slate-500">@${escapeHTML(author.username)}</span>`;
+                        authorButton.querySelector('strong').innerHTML = `${escapeHTML(author.display_name)} <span class="community-verified-mark" title="គណនីផ្ទៀងផ្ទាត់">✓</span> <span class="text-[10px] text-slate-500">@${escapeHTML(author.username)}</span>`;
                         authorButton.addEventListener('click', () => window.openCommunityProfile?.(c.createdBy));
                     });
             }
-
-            let lightbox = document.getElementById('article-image-lightbox');
-            if (!lightbox) {
-                lightbox = document.createElement('div');
-                lightbox.id = 'article-image-lightbox';
-                document.body.appendChild(lightbox);
-            }
-            lightbox.className = 'article-image-lightbox';
-
-            let lightboxIndex = 0;
-            const updateLightbox = () => {
-                lightbox.querySelector('img').src = galleryImages[lightboxIndex];
-                lightbox.querySelector('.lightbox-count').textContent = `${lightboxIndex + 1} / ${galleryImages.length}`;
-            };
-            detailContent.querySelectorAll('[data-lightbox-index]').forEach((image) => image.addEventListener('click', () => {
-                lightboxIndex = Number(image.dataset.lightboxIndex) || 0;
-                updateLightbox();
-                lightbox.classList.add('is-open');
-            }));
-            lightbox.querySelector('.lightbox-close').addEventListener('click', () => lightbox.classList.remove('is-open'));
-            lightbox.querySelector('.lightbox-prev').addEventListener('click', () => { lightboxIndex = (lightboxIndex - 1 + galleryImages.length) % galleryImages.length; updateLightbox(); });
-            lightbox.querySelector('.lightbox-next').addEventListener('click', () => { lightboxIndex = (lightboxIndex + 1) % galleryImages.length; updateLightbox(); });
-            lightbox.addEventListener('click', (event) => { if (event.target === lightbox) lightbox.classList.remove('is-open'); });
-            lightbox.addEventListener('keydown', (event) => {
-                if (event.key === 'ArrowLeft') {
-                    lightboxIndex = (lightboxIndex - 1 + galleryImages.length) % galleryImages.length;
-                    updateLightbox();
-                } else if (event.key === 'ArrowRight') {
-                    lightboxIndex = (lightboxIndex + 1) % galleryImages.length;
-                    updateLightbox();
-                } else if (event.key === 'Escape') {
-                    lightbox.classList.remove('is-open');
-                }
-            });
         }
 
         function toggleLikeCiv(id) {
@@ -3356,7 +3324,6 @@
             updateSiteLogoPreview(logoValue);
             document.getElementById('set-hard-cost').value = settings.hardUnlockCost;
             document.getElementById('set-hero-title').value = settings.heroTitle;
-            document.getElementById('set-hero-desc').value = settings.heroDesc;
             document.getElementById('set-hero-desc').value = settings.heroDesc;
             document.getElementById('set-benefits-text').value = settings.benefitsList.join('\n');
 
