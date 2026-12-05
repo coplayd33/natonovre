@@ -234,7 +234,6 @@
     .article-gallery-image { max-height:54vh; }
     .comments-drawer { align-items:flex-end; }
     .comments-drawer-panel { width:100%; height:min(78vh,720px); height:min(78dvh,720px); border-radius:16px 16px 0 0; box-shadow:0 -16px 48px rgba(15,23,42,.22); animation:comments-sheet-in .2s ease-out; }
-    .comments-drawer-body .community-comment-form { grid-template-columns:1fr; }
 }
 @keyframes comments-sheet-in { from { transform:translateY(24px); opacity:.7; } to { transform:translateY(0); opacity:1; } }
 #civ-detail-content .article-gallery-wrap { width:100%; background:#0f172a; }
@@ -270,3 +269,91 @@
 #civ-detail-content .article-copy-box { background:#fff !important; border-color:#dfe7f0 !important; box-shadow:0 8px 24px rgba(30,53,88,.08); }
 #civ-detail-content .article-copy { color:#27364a !important; font-size:17px !important; line-height:2 !important; white-space:pre-wrap; }
 #civ-detail-content .article-body button { box-shadow:none; }
+/* Civilization detail: clean magazine-style reading layout */
+#civ-detail-modal.flex { background:#f4f7fb !important; }
+#civ-detail-content { background:#f4f7fb !important; }
+#civ-detail-content .article-gallery-wrap {
+    min-height:clamp(420px,62vh,700px) !important;
+    background:linear-gradient(180deg,#eaf0f7,#f4f7fb) !important;
+    box-shadow:0 12px 34px rgba(15,23,42,.12);
+}
+#civ-detail-content .article-gallery {
+    min-height:clamp(420px,62vh,700px) !important;
+    background:linear-gradient(180deg,#eaf0f7,#f4f7fb) !important;
+}
+#civ-detail-content .article-gallery-image {
+    height:clamp(420px,62vh,700px) !important;
+    max-height:none !important;
+    width:min(1180px,100%) !important;
+    margin:0 auto;
+    border-radius:0;
+    object-fit:contain;
+    background:transparent;
+}
+#civ-detail-content .article-close {
+    top:16px !important;
+    right:16px !important;
+    position:absolute !important;
+    border-radius:12px !important;
+}
+#civ-detail-content .article-body {
+    width:min(980px, calc(100% - 32px)) !important;
+    margin:0 auto !important;
+    padding:28px 0 56px !important;
+    display:grid;
+    gap:18px;
+}
+#civ-detail-content .article-body > div:first-child {
+    padding:22px 24px;
+    border:1px solid #e3eaf3;
+    border-radius:18px;
+    background:#fff;
+    box-shadow:0 10px 30px rgba(30,53,88,.08);
+}
+#civ-detail-content .article-body h1 {
+    margin:8px 0 4px !important;
+    color:#101828 !important;
+    font-size:clamp(24px,3vw,34px) !important;
+    line-height:1.35 !important;
+}
+#civ-detail-content .article-author-profile {
+    background:#f8fafc;
+    border-color:#dfe7f0;
+}
+#civ-detail-content .article-copy-box {
+    margin:0;
+    padding:26px 28px !important;
+    border-radius:18px !important;
+    border:1px solid #e3eaf3 !important;
+    background:#fff !important;
+    box-shadow:0 10px 30px rgba(30,53,88,.07);
+}
+#civ-detail-content .article-copy {
+    max-width:820px;
+    margin:0 auto;
+    color:#27364a !important;
+    font-size:17px !important;
+    line-height:2.05 !important;
+    text-align:left;
+    word-break:normal;
+    overflow-wrap:anywhere;
+}
+#civ-detail-content .bg-slate-900\/90 {
+    padding:22px !important;
+    border:1px solid #e4eaf2 !important;
+    border-radius:18px !important;
+    background:#fff !important;
+    box-shadow:0 10px 30px rgba(30,53,88,.07);
+}
+#civ-detail-content .bg-slate-900\/90 p,
+#civ-detail-content .bg-slate-900\/90 span { color:#27364a !important; }
+#civ-detail-content .bg-slate-900\/90 .btn-xd-dark { background:#f4f7fb !important; color:#27364a !important; border:1px solid #dfe7f0; }
+@media (max-width:640px) {
+    #civ-detail-content .article-gallery-wrap,
+    #civ-detail-content .article-gallery,
+    #civ-detail-content .article-gallery-image { min-height:48vh !important; height:48vh !important; }
+    #civ-detail-content .article-body { width:calc(100% - 24px) !important; padding:16px 0 32px !important; }
+    #civ-detail-content .article-body > div:first-child { padding:16px; }
+    #civ-detail-content .article-copy-box { padding:18px 16px !important; }
+    #civ-detail-content .article-copy { font-size:15px !important; line-height:1.95 !important; }
+}
